@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reservar · Recanto dos Machados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#081a22);--ink:light-dark(#1b1320,#fdf1e4);--soft:light-dark(#62525d,#b9c9cc);--card:light-dark(#fff,#0f2a34);--line:light-dark(#f0dcc8,#1d3c47);--sand:light-dark(#ffe9cc,#2a2219);--sun:#ff6a2b;--coral:#ff3d6e;--sea:#0a5c6b;--ok:#12a150;--bad:#d1173d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0}
+a{color:inherit}
+img{max-width:100%}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin-inline:auto}
+.top{position:relative;color:#fff;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:110px;background:#2a0b30 url(img/crepusculo.jpg) 50% 60%/cover;isolation:isolate}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#2a0b30e6,#8a1d4a99 55%,#ff6a2b55)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-family:"DM Serif Display",serif;font-size:23px;text-decoration:none;white-space:nowrap}
+.logo span{color:#ffd166}
+.back{font-size:15px;text-decoration:none;opacity:.9;white-space:nowrap}
+.back:hover{text-decoration:underline}
+.top h1{font-size:clamp(36px,5vw,58px);margin-top:44px}
+.top p{margin:10px 0 0;font-size:18px;opacity:.92;max-width:36em}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:15px}
+.trust span{display:inline-flex;align-items:center;gap:7px}
+.trust span::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffd166}
+.tabs{display:flex;gap:6px;margin-top:-82px;position:relative}
+.tab{border:0;background:#ffffff26;color:#fff;font:600 16px Outfit,sans-serif;padding:12px 20px;border-radius:14px 14px 0 0;cursor:pointer;backdrop-filter:blur(8px)}
+.tab[aria-selected=true]{background:var(--card);color:var(--ink)}
+.search{background:var(--card);border-radius:0 22px 22px 22px;box-shadow:0 24px 60px -30px #0007;padding:18px;display:grid;grid-template-columns:1.4fr 1fr auto;gap:12px;align-items:end;border:1px solid var(--line)}
+.fld{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--soft)}
+.dbtn,.gbtn{font:500 16px Outfit,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%}
+.dbtn:hover,.gbtn:hover,.dbtn[aria-expanded=true],.gbtn[aria-expanded=true]{border-color:var(--sun)}
+.dbtn b,.gbtn b{font-weight:600}
+.go{border:0;background:linear-gradient(110deg,var(--sun),var(--coral));color:#fff;font:600 17px Outfit,sans-serif;padding:14px 26px;border-radius:14px;cursor:pointer;white-space:nowrap;box-shadow:0 10px 24px -12px #ff3d6ea0}
+.go:hover{filter:brightness(1.05)}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.pop{grid-column:1/-1;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px}
+.cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calh b{font-size:16px;text-transform:capitalize}
+.nav{border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px}
+.nav:disabled{opacity:.3}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.grid7 i{font-style:normal;font-size:12px;color:var(--soft);padding:4px 0}
+.day{border:0;background:none;color:var(--ink);font:500 15px Outfit,sans-serif;height:42px;border-radius:10px;cursor:pointer;position:relative}
+.day:hover:not(:disabled){background:var(--sand)}
+.day:disabled{color:var(--soft);opacity:.45;cursor:default}
+.day.full{text-decoration:line-through;color:var(--bad);opacity:.6}
+.day.rng{background:color-mix(in srgb,var(--sun) 16%,transparent);border-radius:0}
+.day.s,.day.e{background:var(--sun)!important;color:#fff;border-radius:10px}
+.day.t::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.calnote{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:14px;color:var(--soft)}
+.guests{display:grid;gap:12px;max-width:420px}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gr small{display:block;color:var(--soft);font-size:13px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.step button:disabled{opacity:.35}
+.step b{width:22px;text-align:center}
+.ages{display:flex;flex-wrap:wrap;gap:8px}
+.ages select{font:15px Outfit,sans-serif;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.done{justify-self:end;border:0;background:var(--ink);color:var(--bg);font:600 15px Outfit,sans-serif;padding:10px 18px;border-radius:12px;cursor:pointer}
+.steps{display:flex;gap:6px;margin:30px 0 22px;flex-wrap:wrap}
+.steps span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--soft);padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.steps span i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--sand);font-size:13px}
+.steps span.on{color:var(--ink);border-color:var(--sun)}
+.steps span.on i{background:var(--sun);color:#fff}
+.steps span.ok i{background:var(--ok);color:#fff}
+main{padding-bottom:70px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.rooms{display:grid;gap:16px}
+.room{display:grid;grid-template-columns:260px minmax(0,1fr) 220px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.room:hover{box-shadow:0 20px 40px -28px #0006}
+.room.sel{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.room .ph{position:relative;min-height:200px;background:var(--sand)}
+.room .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.room .ph em{position:absolute;left:10px;top:10px;font-style:normal;font-size:12px;font-weight:600;background:#000a;color:#fff;padding:4px 9px;border-radius:999px}
+.room .info{padding:18px 20px}
+.room h3{font-size:24px}
+.room .beds{color:var(--soft);font-size:15px;margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips li{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--sand)}
+.perks{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14.5px}
+.perks li{display:flex;gap:8px;color:var(--ok);font-weight:500}
+.perks li::before{content:"✓";font-weight:700}
+.room .buy{padding:18px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:right}
+.room .left{font-size:13px;font-weight:600;color:var(--bad)}
+.room .nightly{font-size:14px;color:var(--soft)}
+.room .tot{font-size:28px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.room .tot small{display:block;font-size:13px;font-weight:500;color:var(--soft);letter-spacing:0}
+.room .pick{border:0;background:linear-gradient(110deg,var(--sun),var(--coral));color:#fff;font:600 15px Outfit,sans-serif;padding:12px;border-radius:12px;cursor:pointer}
+.room .pick:disabled{background:var(--line);color:var(--soft);cursor:not-allowed}
+.room.off{opacity:.7}
+.sum{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:12px}
+.sum h3{font-size:24px}
+.sum dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+.sum dt{color:var(--soft)}
+.sum dd{margin:0;text-align:right;font-weight:500}
+.sum .big{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;font-size:15px}
+.sum .big b{font-size:26px;white-space:nowrap}
+.sum .pol{font-size:13.5px;color:var(--soft);display:grid;gap:4px}
+.sum .empty{color:var(--soft);font-size:15px}
+form.det{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px}
+form.det h2{font-size:30px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.f{display:grid;gap:5px;font-size:14px;font-weight:600}
+label.f span{font-weight:400;color:var(--soft)}
+.f input,.f select,.f textarea{font:16px Outfit,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.f textarea{min-height:90px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--sun)}
+.f input[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin:0;min-height:1em}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--sun);flex:none}
+.ok{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(22px,4vw,40px);display:grid;gap:16px;text-align:center;justify-items:center}
+.ok .seal{width:84px;height:84px;border-radius:50%;background:linear-gradient(140deg,#ffd166,var(--sun));display:grid;place-items:center;animation:pop .6s cubic-bezier(.2,.9,.2,1.3) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ok h2{font-size:clamp(30px,4vw,44px)}
+.code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.06em;background:var(--sand);padding:8px 16px;border-radius:12px}
+.ok ol{text-align:left;margin:0;padding-left:20px;display:grid;gap:6px;max-width:520px;color:var(--soft)}
+.ok ol b{color:var(--ink)}
+.wa{display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:14px}
+.lnk{background:none;border:0;color:var(--sea);font:600 15px Outfit,sans-serif;cursor:pointer;text-decoration:underline}
+.evgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start;margin-top:30px}
+.evside{border-radius:22px;overflow:hidden;position:relative;min-height:420px;color:#fff;display:flex;align-items:flex-end;padding:22px;background:#333 url(img/restaurante.jpg) 50% 50%/cover}
+.evside::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000c,#0000 60%)}
+.evside div{position:relative}
+.evside h3{font-size:28px}
+.demo{font-size:13px;color:var(--soft);text-align:center;margin-top:26px}
+.demo a{color:var(--sea);font-weight:600}
+@media(max-width:980px){.layout,.evgrid{grid-template-columns:1fr}.sum{position:static}.room{grid-template-columns:200px minmax(0,1fr)}.room .buy{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);flex-direction:row;align-items:center;text-align:left}.room .buy .pick{min-width:160px}}
+@media(max-width:720px){.search{grid-template-columns:1fr;border-radius:0 22px 22px 22px}.cal{grid-template-columns:1fr}.cal>div:nth-child(2){display:none}.room{grid-template-columns:1fr}.room .ph{min-height:190px}.two{grid-template-columns:1fr}.back{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top pad">
+  <div class="in">
+    <div class="bar"><a class="logo" href="index.html">Recanto <span>dos Machados</span></a><a class="back" href="index.html">← Voltar ao site</a></div>
+    <h1>Reserve direto com a pousada</h1>
+    <p>Escolha as datas, veja o valor na hora e envie seu pedido. A equipe confirma pelo WhatsApp.</p>
+    <div class="trust"><span>Café da manhã incluso</span><span>Sem cartão de crédito</span><span>Nota 9,4 no Booking</span><span>Pé na areia</span></div>
+  </div>
+</header>
+
+<main class="pad">
+ <div class="in">
+  <div class="tabs" role="tablist"><button class="tab" role="tab" id="t-hosp" aria-selected="true">Hospedagem</button><button class="tab" role="tab" id="t-ev" aria-selected="false">Eventos</button></div>
+
+  <section id="hosp">
+   <div class="search">
+     <div class="fld">Datas<button class="dbtn" id="dbtn" aria-expanded="false"><span id="dtxt">Escolha chegada e saída</span><b id="ntxt"></b></button></div>
+     <div class="fld">Hóspedes<button class="gbtn" id="gbtn" aria-expanded="false"><span id="gtxt">2 adultos</span><b>▾</b></button></div>
+     <button class="go" id="search">Ver disponibilidade</button>
+     <div class="pop" id="calpop" hidden></div>
+     <div class="pop" id="gpop" hidden></div>
+   </div>
+
+   <div class="steps" id="steps"><span class="on"><i>1</i>Datas</span><span><i>2</i>Acomodação</span><span><i>3</i>Seus dados</span><span><i>4</i>Confirmação</span></div>
+
+   <div class="layout" id="flow">
+     <div id="stage"></div>
+     <aside class="sum" id="sum"></aside>
+   </div>
+  </section>
+
+  <section id="ev" hidden>
+   <div class="evgrid">
+    <form class="det" id="evf" novalidate>
+      <h2>Peça um orçamento para o seu evento</h2>
+      <p style="margin:-6px 0 0;color:var(--soft)">Casamentos na areia, aniversários, reuniões e confraternizações com o mar de cenário. Respondemos em até 1 dia útil.</p>
+      <div class="two"><label class="f">Tipo de evento<select id="e-type"><option>Casamento</option><option>Aniversário</option><option>Reunião corporativa</option><option>Confraternização</option><option>Retiro</option><option>Outro</option></select></label>
+      <label class="f">Espaço desejado<select id="e-space"><option>Jardim à beira-mar</option><option>Bistrô</option><option>Jardim à beira-mar + Bistrô</option><option>Ainda não sei</option></select></label></div>
+      <div class="two"><label class="f">Data<input type="date" id="e-date"></label><label class="f">Número de convidados<input type="number" id="e-guests" min="1" inputmode="numeric" placeholder="Ex.: 60"></label></div>
+      <div class="two"><label class="f">Seu nome<input id="e-name" autocomplete="name"></label><label class="f">WhatsApp<input id="e-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(48) 99999-9999"></label></div>
+      <label class="f">E-mail <span>(opcional)</span><input id="e-email" type="email" autocomplete="email"></label>
+      <label class="f">Conte um pouco do evento <span>(opcional)</span><textarea id="e-notes" placeholder="Ex.: cerimônia ao pôr do sol, buffet, hospedagem para convidados"></textarea></label>
+      <p class="err" id="e-err" role="alert"></p>
+      <button class="go" type="submit">Enviar pedido de orçamento</button>
+    </form>
+    <div class="evside"><div><h3>Um refúgio à beira-mar para o seu grande dia</h3><p style="margin:8px 0 0;opacity:.9">Jardim pé na areia, Bistrô com vista panorâmica e hospedagem para os convidados.</p></div></div>
+   </div>
+  </section>
+
+  <p class="demo" id="demo">Demonstração: as reservas ficam salvas só neste navegador. Veja como chegam no <a href="admin.html">painel do administrador</a>.</p>
+ </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="config.js" onerror="0"></script>
+<script src="data.js"></script>
+<script>
+{
+const R=RDM;let D=R.load();
+const $=s=>document.querySelector(s);
+const st={ci:null,co:null,adults:2,kids:[],room:null,step:1,view:R.today().slice(0,7)};
+const q=new URLSearchParams(location.search);
+if(q.get('checkin')&&q.get('checkout')&&q.get('checkin')>=R.today()&&q.get('checkout')>q.get('checkin')){st.ci=q.get('checkin');st.co=q.get('checkout');st.view=st.ci.slice(0,7)}
+if(q.get('adults'))st.adults=Math.min(6,Math.max(1,+q.get('adults')||2));
+
+/* tabs */
+const tabs=[$('#t-hosp'),$('#t-ev')];
+const showTab=ev=>{tabs[0].setAttribute('aria-selected',!ev);tabs[1].setAttribute('aria-selected',ev);$('#hosp').hidden=ev;$('#ev').hidden=!ev};
+tabs[0].onclick=()=>showTab(false);tabs[1].onclick=()=>showTab(true);if(location.hash==='#eventos')showTab(true);
+
+/* ---------- calendário ---------- */
+let full=R.fullNights(D,R.today(),400);
+const monthAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+String(m).padStart(2,'0')};
+const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function month(ym,first,last){const [y,m]=ym.split('-').map(Number),start=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),off=start.getDay();
+ let h=`<div><div class="calh">${first?`<button class="nav" data-m="-1" aria-label="Mês anterior" ${ym<=R.today().slice(0,7)?'disabled':''}>‹</button>`:'<span></span>'}<b>${MONTHS[m-1]} ${y}</b>${last?'<button class="nav" data-m="1" aria-label="Próximo mês">›</button>':'<span></span>'}</div><div class="grid7">`+['D','S','T','Q','Q','S','S'].map(x=>`<i>${x}</i>`).join('')+'<span></span>'.repeat(off);
+ for(let d=1;d<=days;d++){const s=ym+'-'+String(d).padStart(2,'0'),past=s<R.today();
+  const cls=['day'];if(s===R.today())cls.push('t');if(full.has(s)&&!past)cls.push('full');
+  if(st.ci&&st.co&&s>st.ci&&s<st.co)cls.push('rng');if(s===st.ci)cls.push('s');if(s===st.co)cls.push('e');
+  /* pode ser data de saída mesmo com a noite lotada */
+  const dis=past||(full.has(s)&&!(st.ci&&!st.co&&s>st.ci));
+  h+=`<button class="${cls.join(' ')}" data-d="${s}" ${dis?'disabled':''} aria-label="${R.nice(s)}${full.has(s)?', lotado':''}">${d}</button>`}
+ return h+'</div></div>'}
+function drawCal(){const p=$('#calpop');p.innerHTML=`<div class="cal">${month(st.view,1,0)}${month(monthAdd(st.view,1),0,1)}</div><div class="calnote"><span>${st.ci&&!st.co?'Agora escolha a data de saída':'Datas riscadas estão lotadas'}</span>${st.ci&&st.co?'<button class="done" id="caldone">Confirmar datas</button>':''}</div>`;
+ if(innerWidth<=720)p.querySelector('.cal>div:first-child .calh').lastElementChild.outerHTML='<button class="nav" data-m="1" aria-label="Próximo mês">›</button>';
+ p.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{st.view=monthAdd(st.view,+b.dataset.m);drawCal()});
+ p.querySelectorAll('.day').forEach(b=>b.onclick=()=>pickDay(b.dataset.d));
+ $('#caldone')&&($('#caldone').onclick=()=>{toggle('cal',false);go()})}
+function pickDay(s){if(!st.ci||st.co||s<=st.ci){st.ci=s;st.co=null}else{
+  /* não deixa atravessar noites lotadas */
+  for(let x=st.ci;x<s;x=R.add(x,1))if(full.has(x)){st.ci=s;st.co=null;drawCal();return}
+  st.co=s}
+ label();drawCal()}
+function label(){$('#dtxt').textContent=st.ci?(R.nice(st.ci)+(st.co?' → '+R.nice(st.co):' → ?')):'Escolha chegada e saída';
+ const n=st.ci&&st.co?R.nights(st.ci,st.co):0;$('#ntxt').textContent=n?n+(n>1?' noites':' noite'):'';
+ const k=st.kids.length;$('#gtxt').textContent=st.adults+(st.adults>1?' adultos':' adulto')+(k?' · '+k+(k>1?' crianças':' criança'):'')}
+
+/* ---------- hóspedes ---------- */
+function drawG(){const p=$('#gpop');p.innerHTML=`<div class="guests"><div class="gr"><div><b>Adultos</b><small>13 anos ou mais</small></div><div class="step"><button data-a="-1" ${st.adults<=1?'disabled':''} aria-label="Menos adultos">−</button><b>${st.adults}</b><button data-a="1" ${st.adults+st.kids.length>=5?'disabled':''} aria-label="Mais adultos">+</button></div></div>
+ <div class="gr"><div><b>Crianças</b><small>A partir de 6 anos pagam como adulto</small></div><div class="step"><button data-k="-1" ${!st.kids.length?'disabled':''} aria-label="Menos crianças">−</button><b>${st.kids.length}</b><button data-k="1" ${st.adults+st.kids.length>=5?'disabled':''} aria-label="Mais crianças">+</button></div></div>
+ ${st.kids.length?`<div class="ages">${st.kids.map((a,i)=>`<label style="font-size:13px">Idade ${i+1}<br><select data-i="${i}">${Array.from({length:13},(_,n)=>`<option value="${n}" ${n===a?'selected':''}>${n} ${n===1?'ano':'anos'}</option>`).join('')}</select></label>`).join('')}</div>`:''}
+ <small style="color:var(--soft)">Máximo de 5 pessoas por acomodação. Não há berço nem cama extra.</small>
+ <button class="done" id="gdone">Pronto</button></div>`;
+ p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{st.adults+= +b.dataset.a;label();drawG()});
+ p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{+b.dataset.k>0?st.kids.push(4):st.kids.pop();label();drawG()});
+ p.querySelectorAll('select').forEach(s=>s.onchange=()=>{st.kids[+s.dataset.i]=+s.value});
+ $('#gdone').onclick=()=>{toggle('g',false);if(st.ci&&st.co)go()}}
+const toggle=(w,o)=>{const p=$(w==='cal'?'#calpop':'#gpop'),b=$(w==='cal'?'#dbtn':'#gbtn');o=o??p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o);
+ if(o){(w==='cal'?drawCal:drawG)();toggle(w==='cal'?'g':'cal',false)}};
+$('#dbtn').onclick=()=>toggle('cal');$('#gbtn').onclick=()=>toggle('g');
+const paying=()=>st.kids.filter(a=>a>=6).length;
+const people=()=>st.adults+st.kids.length;
+
+/* ---------- fluxo ---------- */
+function steps(n){st.step=n;[...$('#steps').children].forEach((s,i)=>{s.className=i+1===n?'on':i+1<n?'ok':''})}
+function go(){if(!st.ci||!st.co){toggle('cal',true);return}D=R.reload();steps(2);drawRooms();drawSum()}
+$('#search').onclick=()=>{toggle('cal',false);toggle('g',false);go()};
+
+function drawRooms(){const n=R.nights(st.ci,st.co);
+ const list=D.rooms.map(r=>{const free=R.freeUnits(D,r.id,st.ci,st.co),fits=people()<=r.cap,qt=R.quote(r,st.ci,st.co,st.adults,paying());return {r,free,fits,qt}})
+  .sort((a,b)=>(b.free.length&&b.fits)-(a.free.length&&a.fits));
+ $('#stage').innerHTML=`<div class="rooms">${list.map(({r,free,fits,qt})=>{const ok=free.length&&fits;return `<article class="room ${ok?'':'off'} ${st.room===r.id?'sel':''}">
+  <div class="ph"><img src="${r.photo}" alt="${R.esc(r.name)}" loading="lazy">${r.sample?'<em>Preço de exemplo</em>':''}</div>
+  <div class="info"><h3>${R.esc(r.name)}</h3><p class="beds">${R.esc(r.beds)}${r.size?' · '+r.size:''} · até ${r.cap} pessoas</p>
+   <ul class="chips">${r.feats.map(f=>`<li>${R.esc(f)}</li>`).join('')}</ul>
+   <ul class="perks"><li>Café da manhã incluso</li><li>Cancelamento grátis até ${D.settings.cancelDays} dias antes</li><li>Sem cartão: pré-pagamento por transferência</li></ul></div>
+  <div class="buy">${ok?`<div>${free.length===1?'<div class="left">Só 1 disponível nestas datas</div>':''}<div class="nightly">${R.brl(qt.nightly)} por noite</div><div class="tot">${R.brl(qt.total)}<small>${n} ${n>1?'noites':'noite'}, ${people()} ${people()>1?'pessoas':'pessoa'}</small></div></div><button class="pick" data-r="${r.id}">Selecionar</button>`
+   :`<div><div class="tot" style="font-size:18px">${fits?'Esgotado nestas datas':'Não comporta '+people()+' pessoas'}</div><div class="nightly">${fits?'Tente outras datas':'Até '+r.cap+' pessoas'}</div></div><button class="pick" disabled>Indisponível</button>`}</div></article>`}).join('')}</div>`;
+ $('#stage').querySelectorAll('.pick[data-r]').forEach(b=>b.onclick=()=>{st.room=b.dataset.r;details()});
+ if(!list.some(x=>x.free.length&&x.fits))$('#stage').insertAdjacentHTML('afterbegin','<p class="err" style="margin-bottom:12px">Nenhuma acomodação livre para essas datas e número de pessoas. Tente outras datas ou fale com a equipe no WhatsApp.</p>')}
+
+function drawSum(){const r=D.rooms.find(x=>x.id===st.room);const n=st.ci&&st.co?R.nights(st.ci,st.co):0;
+ $('#sum').innerHTML=`<h3>Sua reserva</h3>${st.ci&&st.co?`<dl><dt>Chegada</dt><dd>${R.nice(st.ci)}</dd><dt>Saída</dt><dd>${R.nice(st.co)}</dd><dt>Noites</dt><dd>${n}</dd><dt>Hóspedes</dt><dd>${$('#gtxt').textContent}</dd>${r?`<dt>Acomodação</dt><dd>${R.esc(r.short)}</dd>`:''}</dl>
+ ${r?(()=>{const qt=R.quote(r,st.ci,st.co,st.adults,paying());return `<div class="big"><span>Total</span><b>${R.brl(qt.total)}</b></div>`})():'<p class="empty">Selecione uma acomodação para ver o total.</p>'}
+ <div class="pol"><span>Check-in ${D.settings.checkin} · Check-out ${D.settings.checkout}</span><span>Café da manhã incluso · não aceitamos pets</span><span>O valor é confirmado pela equipe junto com a disponibilidade.</span></div>`:'<p class="empty">Escolha as datas para ver acomodações e valores.</p>'}`}
+
+function details(){steps(3);const r=D.rooms.find(x=>x.id===st.room);drawSum();
+ $('#stage').innerHTML=`<form class="det" id="df" novalidate><h2>Seus dados</h2>
+ <div class="two"><label class="f">Nome completo<input id="g-name" autocomplete="name" required></label><label class="f">WhatsApp<input id="g-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(48) 99999-9999" required></label></div>
+ <div class="two"><label class="f">E-mail<input id="g-email" type="email" autocomplete="email" required></label><label class="f">Previsão de chegada<select id="g-arr"><option value="">Não sei ainda</option>${['14h','15h','16h','17h','18h','19h','20h','21h','22h'].map(h=>`<option>${h}</option>`).join('')}</select></label></div>
+ <label class="f">Pedidos especiais <span>(opcional)</span><textarea id="g-notes" placeholder="Ex.: aniversário, cama de casal, chegada tarde"></textarea></label>
+ <label class="check"><input type="checkbox" id="g-ok"> <span>Li e concordo: não aceitamos pets, silêncio das 22h às 7h, ambientes para não fumantes e pré-pagamento por transferência após a confirmação.</span></label>
+ <p class="err" id="g-err" role="alert"></p>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="go" type="submit">Enviar pedido de reserva</button><button type="button" class="lnk" id="back2">Trocar acomodação</button></div></form>`;
+ $('#back2').onclick=()=>{steps(2);drawRooms()};
+ $('#g-name').focus({preventScroll:true});$('#flow').scrollIntoView({behavior:'smooth',block:'start'});
+ $('#df').onsubmit=e=>{e.preventDefault();const v=id=>$(id).value.trim(),er=$('#g-err');
+  const bad=[];['#g-name','#g-phone','#g-email'].forEach(id=>$(id).removeAttribute('aria-invalid'));
+  if(v('#g-name').length<3)bad.push(['#g-name','Informe seu nome.']);
+  if(v('#g-phone').replace(/\D/g,'').length<10)bad.push(['#g-phone','Informe um WhatsApp com DDD.']);
+  if(!/^\S+@\S+\.\S+$/.test(v('#g-email')))bad.push(['#g-email','Informe um e-mail válido.']);
+  if(!$('#g-ok').checked)bad.push([null,'Confirme que leu as regras da pousada.']);
+  if(bad.length){bad.forEach(([id])=>id&&$(id).setAttribute('aria-invalid','true'));er.textContent=bad.map(b=>b[1]).join(' ');(bad[0][0]&&$(bad[0][0]).focus());return}
+  const btn=$('#df .go');btn.disabled=true;btn.textContent='Enviando…';
+  const qt=R.quote(r,st.ci,st.co,st.adults,paying());
+  const b={id:R.uid('RM'),room:r.id,unit:null,ci:st.ci,co:st.co,adults:st.adults,children:st.kids.length,kidAges:st.kids.slice(),source:'site',status:'pendente',guest:v('#g-name'),phone:v('#g-phone'),email:v('#g-email'),arrival:$('#g-arr').value,notes:v('#g-notes'),total:qt.total,created:new Date().toISOString(),ext:null};
+  (async()=>{try{
+   if(!R.remote){D=R.reload();const free=R.freeUnits(D,r.id,st.ci,st.co);if(!free.length)throw new Error('Sem disponibilidade nessas datas');b.unit=free[0];
+    R.notify(D,'site',`Nova reserva pelo site (${b.id})\n${b.guest} · ${b.phone}\n${r.short}\n${R.br(b.ci)} a ${R.br(b.co)} (${qt.n} noites)\n${b.adults} adulto(s)${b.children?', '+b.children+' criança(s)':''}\nTotal: ${R.brl(b.total)}\nConfirme no painel.`)}
+   const res=await R.createBooking(b);b.id=res.id;if(res.total!=null)b.total=+res.total;
+   if(R.remote){D=await R.ready('public')}full=R.fullNights(D,R.today(),400);done(b,r)}
+  catch(err){btn.disabled=false;btn.textContent='Enviar pedido de reserva';er.textContent=/disponibilidade/i.test(err.message)?'Que pena, essa acomodação acabou de ser reservada nessas datas. Escolha outra.':'Não foi possível enviar agora ('+err.message+'). Tente de novo ou chame no WhatsApp (48) 99695-8608.'}})()}}
+
+function done(b,r){steps(4);const n=R.nights(b.ci,b.co);
+ const msg=`Olá! Acabei de fazer o pedido de reserva ${b.id} pelo site: ${r.short}, ${R.br(b.ci)} a ${R.br(b.co)} (${n} noites), ${b.adults} adulto(s)${b.children?' e '+b.children+' criança(s)':''}. Total ${R.brl(b.total)}.`;
+ $('#stage').innerHTML=`<div class="ok"><div class="seal"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+ <h2>Pedido enviado, ${R.esc(b.guest.split(' ')[0])}!</h2><div class="code">${b.id}</div>
+ <p style="margin:0;color:var(--soft);max-width:520px">Sua acomodação ficou <b style="color:var(--ink)">pré-reservada</b>. A equipe do Recanto já foi avisada no WhatsApp e confirma com você em breve.</p>
+ <ol><li><b>Confirmação:</b> a equipe confere e responde no seu WhatsApp ${R.esc(b.phone)}.</li><li><b>Pré-pagamento:</b> você recebe os dados para transferência.</li><li><b>Chegada:</b> check-in ${D.settings.checkin}. Café da manhã incluso.</li></ol>
+ <a class="wa" href="https://wa.me/${R.WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Falar com a pousada no WhatsApp</a>
+ <button class="lnk" id="again">Fazer outra reserva</button></div>`;
+ drawSum();$('#again').onclick=()=>{st.room=null;steps(1);go()};$('#flow').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- eventos ---------- */
+$('#e-date').min=R.today();
+$('#evf').onsubmit=e=>{e.preventDefault();const v=id=>$(id).value.trim(),er=$('#e-err');
+ if(v('#e-name').length<3){er.textContent='Informe seu nome.';$('#e-name').focus();return}
+ if(v('#e-phone').replace(/\D/g,'').length<10){er.textContent='Informe um WhatsApp com DDD.';$('#e-phone').focus();return}
+ if(v('#e-guests')&&+v('#e-guests')<1){er.textContent='Número de convidados inválido.';return}
+ er.textContent='';const btn=$('#evf .go');btn.disabled=true;btn.textContent='Enviando…';
+ const ev={id:R.uid('EV'),type:$('#e-type').value,date:v('#e-date'),guests:+v('#e-guests')||0,name:v('#e-name'),phone:v('#e-phone'),email:v('#e-email'),space:$('#e-space').value,notes:v('#e-notes'),value:0,status:'novo',created:new Date().toISOString()};
+ (async()=>{try{if(!R.remote){D=R.reload();R.notify(D,'event',`Novo pedido de evento (${ev.id})\n${ev.type} · ${ev.guests||'?'} convidados\nData: ${ev.date?R.br(ev.date):'a definir'}\n${ev.name} · ${ev.phone}\nEspaço: ${ev.space}`)}
+  const res=await R.createEvent(ev);ev.id=res.id;
+  $('#evf').innerHTML=`<div class="ok" style="border:0;padding:10px"><div class="seal"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Pedido recebido!</h2><div class="code">${R.esc(ev.id)}</div><p style="margin:0;color:var(--soft)">A equipe do Recanto já foi avisada e envia a proposta no seu WhatsApp.</p></div>`}
+ catch(err){btn.disabled=false;btn.textContent='Enviar pedido de orçamento';er.textContent='Não foi possível enviar agora ('+err.message+'). Tente de novo ou chame no WhatsApp (48) 99695-8608.'}})()};
+
+/* estado inicial */
+if(R.remote)$('#demo').hidden=true;
+(async()=>{try{D=await R.ready('public')}catch(e){$('#stage').innerHTML='<p class="err">Não foi possível carregar a disponibilidade agora. Tente recarregar a página ou chame no WhatsApp (48) 99695-8608.</p>';return}
+full=R.fullNights(D,R.today(),400);
+label();
+if(st.ci&&st.co)go();else{drawSum();toggle('cal',true);
+ $('#stage').innerHTML=`<div class="rooms">${D.rooms.map(r=>`<article class="room"><div class="ph"><img src="${r.photo}" alt="${R.esc(r.name)}" loading="lazy">${r.sample?'<em>Preço de exemplo</em>':''}</div><div class="info"><h3>${R.esc(r.name)}</h3><p class="beds">${R.esc(r.beds)} · até ${r.cap} pessoas</p><ul class="chips">${r.feats.map(f=>`<li>${R.esc(f)}</li>`).join('')}</ul><ul class="perks"><li>Café da manhã incluso</li></ul></div><div class="buy"><div><div class="nightly">a partir de</div><div class="tot">${R.brl(Math.min(r.single,r.price))}<small>por noite</small></div></div><button class="pick" data-pre="1">Escolher datas</button></div></article>`).join('')}</div>`;
+ $('#stage').querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{toggle('cal',true);$('.search').scrollIntoView({behavior:'smooth',block:'center'})})}
+})();
+addEventListener('storage',e=>{if(!R.remote&&e.key===R.KEY){D=R.reload();full=R.fullNights(D,R.today(),400);if(st.step===2)drawRooms()}});
+}
+</script>
+</body>
+</html>

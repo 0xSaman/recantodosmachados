@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Painel · Recanto dos Machados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#0a161c);--panel:light-dark(#fff,#10232b);--ink:light-dark(#171a1f,#eef3f4);--soft:light-dark(#646a73,#9fb1b6);--line:light-dark(#e6e1da,#1f3943);--hover:light-dark(#faf7f3,#14303a);--side:#073d48;--sun:#ff6a2b;--coral:#ff3d6e;--sea:#0a7c8a;--ok:#12a150;--warn:#e8a200;--bad:#d1173d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+a{color:var(--sea)}
+/* login */
+.login{min-height:100%;display:grid;place-items:center;padding:24px;background:#2a0b30 url(img/reflexo.jpg) 50% 50%/cover;position:relative}
+.login::before{content:"";position:absolute;inset:0;background:linear-gradient(140deg,#06232bdd,#2a0b30cc)}
+.login form{position:relative;background:var(--panel);border-radius:24px;padding:30px;width:min(380px,100%);display:grid;gap:14px;box-shadow:0 30px 80px -30px #000}
+.brand{font-family:"DM Serif Display",serif;font-size:26px;font-weight:400}
+.brand span{color:var(--sun)}
+.login input{padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;letter-spacing:.4em;text-align:center}
+.login input:focus{outline:none;border-color:var(--sun)}
+.hint{font-size:13px;color:var(--soft);margin:0}
+.btn{border:0;border-radius:11px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--panel);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none}
+.btn.pri{background:linear-gradient(110deg,var(--sun),var(--coral));color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:transparent;color:var(--bad);border:1.5px solid color-mix(in srgb,var(--bad) 45%,transparent)}
+.btn.gh{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.wa{background:#25d366;color:#fff}
+.btn.sm{padding:6px 11px;font-size:13.5px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* app */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:#d7ecee;padding:22px 14px;padding-top:calc(22px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.side .brand{color:#fff;font-size:21px;padding:0 8px}
+.side .brand small{display:block;font:500 12px Outfit,sans-serif;color:#9cc7cc;letter-spacing:0;margin-top:2px}
+.nav{display:grid;gap:3px}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;color:#d7ecee;text-decoration:none;font-weight:500}
+.nav a:hover{background:#ffffff14}
+.nav a.on{background:#fff;color:var(--side)}
+.nav svg{width:19px;height:19px;flex:none}
+.nav .cnt{margin-left:auto;background:var(--sun);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.side .foot{margin-top:auto;font-size:12.5px;color:#9cc7cc;padding:0 8px;display:grid;gap:8px}
+.side .foot a{color:#fff}
+.main{padding:24px max(3vw,16px) 60px;display:grid;gap:20px;align-content:start}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.head h1{font-size:clamp(24px,2.6vw,32px)}
+.head p{margin:2px 0 0;color:var(--soft)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h2 small{font-weight:500;font-size:13px;color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.kpi span{font-size:13px;color:var(--soft);font-weight:500}
+.kpi b{display:block;font-size:30px;letter-spacing:-.02em;line-height:1.1;margin-top:4px;white-space:nowrap}
+.kpi small{font-size:13px;color:var(--soft)}
+.kpi.hot{border-color:color-mix(in srgb,var(--warn) 60%,transparent);background:color-mix(in srgb,var(--warn) 9%,var(--panel))}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.list{display:grid}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+.li:first-child{border-top:0}
+.li:hover{background:var(--hover)}
+.li .dot{width:10px;height:10px;border-radius:50%}
+.li b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li small{color:var(--soft);font-size:13px}
+.empty{color:var(--soft);padding:10px 0;margin:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.src{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap}
+.src i{width:10px;height:10px;border-radius:3px}
+/* ocupação */
+.occ{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;align-items:end;height:120px}
+.occ div{position:relative;border-radius:5px 5px 2px 2px;background:linear-gradient(0deg,var(--sea),#12c2b5);min-height:3px}
+.occ div.we{background:linear-gradient(0deg,var(--sun),#ffb347)}
+.occ div:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);font-size:12px;padding:4px 8px;border-radius:7px;white-space:nowrap;z-index:2}
+.occx{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:6px}
+/* mapa de reservas */
+.tape{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.tg{display:grid;position:relative}
+.tg .rh{position:sticky;left:0;z-index:3;background:var(--panel);border-right:1px solid var(--line);padding:0 12px;display:flex;flex-direction:column;justify-content:center;font-size:13.5px;font-weight:600;border-top:1px solid var(--line)}
+.tg .rh small{font-weight:400;color:var(--soft);font-size:12px}
+.tg .grp{position:sticky;left:0;z-index:3;background:var(--hover);padding:6px 12px;font-size:12px;font-weight:700;color:var(--soft);text-transform:none;border-top:1px solid var(--line)}
+.tg .grpfill{background:var(--hover);border-top:1px solid var(--line)}
+.tg .dh{text-align:center;font-size:12px;color:var(--soft);padding:6px 0;border-left:1px solid var(--line);line-height:1.2}
+.tg .dh b{display:block;font-size:15px;color:var(--ink)}
+.tg .dh.td{background:color-mix(in srgb,var(--sun) 12%,transparent)}
+.tg .dh.td b{color:var(--sun)}
+.tg .dh.we{background:var(--hover)}
+.tg .c{border-left:1px solid var(--line);border-top:1px solid var(--line);height:52px;cursor:cell}
+.tg .c.we{background:var(--hover)}
+.tg .c.td{background:color-mix(in srgb,var(--sun) 7%,transparent)}
+.tg .c:hover{background:color-mix(in srgb,var(--sea) 12%,transparent)}
+.bk{position:absolute;height:38px;border-radius:9px;color:#fff;font-size:12.5px;font-weight:600;padding:4px 9px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;cursor:pointer;z-index:2;box-shadow:0 4px 12px -6px #0008;transition:transform .15s,box-shadow .15s;line-height:1.2;border:0;text-align:left}
+.bk:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px #000a;z-index:4}
+.bk small{font-weight:500;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk.pend{background-image:repeating-linear-gradient(-45deg,#ffffff33 0 6px,transparent 6px 12px)!important;outline:2px dashed #fff8;outline-offset:-3px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--soft)}
+.legend .pend{display:inline-block;width:22px;height:12px;border-radius:3px;background:repeating-linear-gradient(-45deg,#e8a200 0 4px,#ffd98a 4px 8px);vertical-align:middle;margin-right:6px}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbar b{min-width:150px;text-align:center}
+.tg .grp,.tg .grpfill{height:29px;box-sizing:border-box}.tg .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tg .dh,.tg .rh:first-child{height:50px;box-sizing:border-box}.tg .rh{height:53px;white-space:nowrap;overflow:hidden}.tg .rh small{overflow:hidden;text-overflow:ellipsis}.tg .c{height:53px;box-sizing:border-box}
+/* tabela */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters input,.filters select,.fld input,.fld select,.fld textarea{padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-size:15px}
+.filters input{min-width:220px;flex:1}
+.filters input:focus,.filters select:focus,.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--sun)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--soft);font-weight:600;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--hover)}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.nw{white-space:nowrap}
+.code{font:600 12.5px ui-monospace,Menlo,monospace;color:var(--soft)}
+/* eventos */
+.kan{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--hover);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:8px;align-content:start;min-height:200px}
+.col h3{font-size:14px;display:flex;justify-content:space-between;padding:4px 6px}
+.col h3 span{color:var(--soft);font-weight:500}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:grid;gap:4px}
+.ev:hover{border-color:var(--sun)}
+.ev b{font-size:15px}
+.ev small{color:var(--soft);font-size:13px}
+.ev .val{font-weight:700;font-size:14px}
+/* canais */
+.chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ch{display:grid;gap:12px}
+.ch .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ch .logo{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;flex:none}
+.ch .tt{display:flex;gap:12px;align-items:center}
+.ch .tt small{display:block;color:var(--soft);font-size:13px}
+.okdot{color:var(--ok);font-weight:600;font-size:13px}
+.steps{margin:0;padding-left:18px;color:var(--soft);font-size:13.5px;display:grid;gap:3px}
+.fld{display:grid;gap:5px;font-size:13px;font-weight:600}
+.fld span{font-weight:400;color:var(--soft)}
+.fld textarea{min-height:80px;font:12.5px ui-monospace,Menlo,monospace;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.res{font-size:13.5px;padding:10px 12px;border-radius:10px;background:var(--hover);margin:0}
+/* config */
+.rooms{display:grid;gap:12px}
+.rm{display:grid;grid-template-columns:1.5fr repeat(5,minmax(90px,1fr));gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px}
+.tog{display:flex;align-items:center;gap:10px;font-size:14.5px;cursor:pointer}
+.tog input{width:40px;height:22px;appearance:none;background:var(--line);border-radius:999px;position:relative;cursor:pointer;transition:background .2s;flex:none}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog input:checked{background:var(--ok)}
+.tog input:checked::after{transform:translateX(18px)}
+/* gaveta */
+.scrim{position:fixed;inset:0;background:#0007;z-index:40;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100vw);background:var(--panel);z-index:41;display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px #0008;animation:slide .3s cubic-bezier(.2,.9,.2,1)}
+@keyframes slide{from{transform:translateX(100%)}}
+.dh2{padding:18px 20px;padding-top:calc(18px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dh2 h2{font-size:21px}
+.x{border:0;background:var(--hover);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:20px;flex:none}
+.db{padding:18px 20px;overflow-y:auto;display:grid;gap:16px;align-content:start;flex:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:14.5px}
+.kv dt{color:var(--soft)}
+.kv dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+.df{padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13.5px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:14px;z-index:60;font-weight:500;box-shadow:0 14px 34px -12px #000a;animation:up .35s cubic-bezier(.2,.9,.2,1);max-width:calc(100vw - 32px)}
+@keyframes up{from{transform:translate(-50%,20px);opacity:0}}
+.mtop{display:none}
+@media(max-width:1100px){.two{grid-template-columns:1fr}.rm{grid-template-columns:repeat(3,minmax(0,1fr))}.rm .fld:first-child{grid-column:1/-1}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:fixed;inset:auto 0 0 0;height:auto;top:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:30;gap:0}.side .brand,.side .foot{display:none}.nav{display:flex;width:100%;justify-content:space-around}.nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;flex:1;justify-content:center;text-align:center}.nav a .cnt{position:absolute;margin:-4px 0 0 18px;font-size:10px;padding:0 5px}.nav a{position:relative}.main{padding-bottom:110px}.mtop{display:flex;justify-content:space-between;align-items:center}.mtop .brand{font-size:20px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding:10px 4px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 6px}.stack td::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--soft)}.stack td.num{text-align:left}.filters input{min-width:0}.rm{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="login" id="login">
+ <form id="lf">
+  <div class="brand">Recanto <span>dos Machados</span></div>
+  <div><h1 style="font-size:22px">Painel de reservas</h1><p class="hint">Hospedagens, eventos e calendários sincronizados.</p></div>
+  <input id="em" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" hidden style="letter-spacing:0;font-size:16px;text-align:left">
+  <input id="pin" type="password" inputmode="numeric" maxlength="64" autocomplete="current-password" aria-label="Senha" placeholder="••••">
+  <p class="hint" id="lerr" role="alert">Demonstração: o PIN é 1234.</p>
+  <button class="btn pri" style="justify-content:center;padding:13px">Entrar</button>
+ </form>
+</div>
+
+<div class="app" id="app" hidden>
+ <aside class="side">
+  <div class="brand">Recanto <span>dos Machados</span><small>Painel do administrador</small></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="foot"><a href="reservar.html" target="_blank" rel="noopener">Abrir página de reservas ↗</a><a href="index.html">Ver o site</a><span id="modetxt">Demonstração · dados salvos neste navegador</span></div>
+ </aside>
+ <main class="main" id="main"></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="config.js" onerror="0"></script>
+<script src="data.js"></script>
+<script>
+{
+const R=RDM;let D=R.load();const $=s=>document.querySelector(s);
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',party:'<path d="M4 20l5-14 9 9z"/><path d="M14 4l1 2M19 8l2-1M17 3l-1 3"/>',sync:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const VIEWS=[['geral','Visão geral','home'],['mapa','Calendário','cal'],['reservas','Reservas','list'],['eventos','Eventos','party'],['canais','Canais','sync'],['config','Ajustes','cog']];
+let view=(location.hash.slice(1)||'geral');if(!VIEWS.some(v=>v[0]===view))view='geral';
+let tapeStart=R.add(R.today(),-2);
+const flt={q:'',status:'ativos',source:'todas'};
+
+/* ---------- login (demo) ---------- */
+R.onError=m=>toast('Não foi possível salvar: '+m);if(R.remote)document.getElementById('modetxt').textContent='Conectado ao banco de dados';
+const enter=()=>{$('#login').hidden=true;$('#app').hidden=false;render();if(R.remote)live()};
+const fail=t=>{$('#lerr').textContent=t;$('#lerr').style.color='var(--bad)'};
+if(R.remote){$('#em').hidden=false;$('#pin').removeAttribute('inputmode');$('#pin').placeholder='Senha';$('#pin').style.cssText='letter-spacing:0;font-size:16px;text-align:left';$('#lerr').textContent='Entre com o e-mail e a senha do administrador.';
+ const boot=async()=>{const {data:a}=await R.sb.from('admins').select('user_id').maybeSingle();if(!a){await R.sb.auth.signOut();fail('Este usuário não é administrador.');return}
+  try{D=await R.ready('admin');enter()}catch(e){fail('Erro ao carregar: '+e.message)}};
+ $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lf button');b.disabled=true;const {error}=await R.sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pin').value});b.disabled=false;if(error){fail('E-mail ou senha incorretos.');return}boot()};
+ const inv=/type=(invite|recovery)/.test(location.hash);
+ R.sb.auth.getSession().then(({data})=>{if(data.session&&inv){setPw();return}if(data.session)boot();else $('#em').focus()});
+ function setPw(){$('#lf').innerHTML=`<div class="brand">Recanto <span>dos Machados</span></div><div><h1 style="font-size:22px">Crie sua senha</h1><p class="hint">Você foi convidado para o painel de reservas. Escolha uma senha com pelo menos 8 caracteres.</p></div><input id="np1" type="password" autocomplete="new-password" placeholder="Nova senha" style="letter-spacing:0;font-size:16px;text-align:left"><input id="np2" type="password" autocomplete="new-password" placeholder="Repita a senha" style="letter-spacing:0;font-size:16px;text-align:left"><p class="hint" id="lerr" role="alert"></p><button class="btn pri" style="justify-content:center;padding:13px">Salvar senha e entrar</button>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const a=$('#np1').value,b=$('#np2').value;if(a.length<8){fail('A senha precisa de pelo menos 8 caracteres.');return}if(a!==b){fail('As senhas não são iguais.');return}
+   const {error}=await R.sb.auth.updateUser({password:a});if(error){fail(error.message);return}history.replaceState(null,'',location.pathname);boot()}}
+}else{
+ let authed=false;try{authed=sessionStorage.getItem('rdm.auth')==='1'}catch(e){}
+ $('#lf').onsubmit=e=>{e.preventDefault();if($('#pin').value===String(D.settings.pin)){try{sessionStorage.setItem('rdm.auth','1')}catch(e){}enter()}else{fail('PIN incorreto. Na demonstração é 1234.');$('#pin').select()}};
+ if(authed)setTimeout(enter);else $('#pin').focus();
+}
+let liveCh=null;function live(){if(liveCh)return;liveCh=R.sb.channel('painel').on('postgres_changes',{event:'INSERT',schema:'public',table:'bookings'},p=>fresh(p.new.source==='site'?'Nova reserva pelo site: '+p.new.guest:null)).on('postgres_changes',{event:'INSERT',schema:'public',table:'events'},p=>fresh('Novo pedido de evento: '+p.new.type)).subscribe()}
+let ft;function fresh(msg){if(msg)toast(msg);clearTimeout(ft);ft=setTimeout(async()=>{await R.save();D=await R.ready('admin');if(!document.querySelector('.drawer'))render();else nav()},700)}
+
+/* ---------- helpers ---------- */
+const room=id=>D.rooms.find(r=>r.id===id)||{short:id,name:id,units:[]};
+const pill=(map,k)=>{const s=map[k]||{n:k,c:'#888'};return `<span class="pill" style="color:${s.c};background:color-mix(in srgb,${s.c} 14%,transparent)">${s.n}</span>`};
+const src=k=>{const s=R.SOURCES[k]||{n:k,c:'#888'};return `<span class="src"><i style="background:${s.c}"></i>${s.n}</span>`};
+const ago=iso=>{const m=(Date.now()-new Date(iso))/6e4;if(m<1)return'agora';if(m<60)return Math.round(m)+' min atrás';if(m<1440)return Math.round(m/60)+' h atrás';return Math.round(m/1440)+' d atrás'};
+const save=()=>{R.save();render()};
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
+const wa=(phone,text)=>{const p=String(phone||'').replace(/\D/g,'');return 'https://wa.me/'+(p.length<=11?'55'+p:p)+'?text='+encodeURIComponent(text)};
+const active=b=>R.ACTIVE.includes(b.status);
+function occOn(day){let units=0,used=0;D.rooms.forEach(r=>r.units.forEach(u=>{units++;if(!R.unitFree(D,r.id,u,day,R.add(day,1)))used++}));return {units,used,p:units?used/units:0}}
+
+/* ---------- navegação ---------- */
+function nav(){const pend=D.bookings.filter(b=>b.status==='pendente').length,evn=D.events.filter(e=>e.status==='novo').length;
+ $('#nav').innerHTML=VIEWS.map(([id,n,ic])=>`<a href="#${id}" class="${view===id?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[ic]}</svg>${n}${id==='reservas'&&pend?`<span class="cnt">${pend}</span>`:''}${id==='eventos'&&evn?`<span class="cnt">${evn}</span>`:''}</a>`).join('')}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)){closeD();view=h;render();scrollTo(0,0)}});
+const mtop=()=>`<div class="mtop"><div class="brand">Recanto <span>dos Machados</span></div><a class="btn gh sm" href="reservar.html" target="_blank" rel="noopener">Reservas ↗</a></div>`;
+function render(){nav();$('#main').innerHTML=mtop()+({geral,mapa,reservas,eventos,canais,config})[view]();bind[view]?.()}
+const bind={};
+
+/* ---------- visão geral ---------- */
+function geral(){const t=R.today(),pend=D.bookings.filter(b=>b.status==='pendente').sort((a,b)=>a.ci<b.ci?-1:1);
+ const arr=D.bookings.filter(b=>b.ci===t&&active(b)),dep=D.bookings.filter(b=>b.co===t&&['confirmada','hospedado'].includes(b.status)),inh=D.bookings.filter(b=>b.status==='hospedado'||(b.status==='confirmada'&&b.ci<t&&b.co>t));
+ let un=0,us=0;const days=[];for(let i=0;i<30;i++){const d=R.add(t,i),o=occOn(d);un+=o.units;us+=o.used;days.push([d,o])}
+ const mon=t.slice(0,7),rev=D.bookings.filter(b=>['confirmada','hospedado','concluida'].includes(b.status)&&b.ci.slice(0,7)===mon).reduce((s,b)=>s+(b.total||0),0);
+ const ota=D.bookings.filter(b=>['booking','airbnb'].includes(b.source)&&b.ci.slice(0,7)===mon&&b.status!=='cancelada').length;
+ const evOpen=D.events.filter(e=>['novo','orcamento'].includes(e.status)),next=D.bookings.filter(b=>active(b)&&b.ci>t).sort((a,b)=>a.ci<b.ci?-1:1).slice(0,6);
+ const hr=new Date().getHours();
+ return `<div class="head"><div><h1>${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}!</h1><p>${R.nice(t)} · ${arr.length} chegada${arr.length!==1?'s':''} e ${dep.length} saída${dep.length!==1?'s':''} hoje</p></div><div class="acts"><button class="btn gh" data-new="block">Bloquear datas</button><button class="btn pri" data-new="booking">+ Nova reserva</button></div></div>
+ <div class="kpis"><div class="kpi ${pend.length?'hot':''}"><span>Aguardando confirmação</span><b>${pend.length}</b><small>${pend.length?'pedidos do site':'tudo em dia'}</small></div>
+ <div class="kpi"><span>Ocupação · próximos 30 dias</span><b>${Math.round(us/un*100)}%</b><small>${us} de ${un} diárias</small></div>
+ <div class="kpi"><span>Hospedados agora</span><b>${inh.length}</b><small>de ${D.rooms.reduce((s,r)=>s+r.units.length,0)} acomodações</small></div>
+ <div class="kpi"><span>Receita direta em ${R.MO[+mon.slice(5)-1]}</span><b>${R.brl(rev)}</b><small>+ ${ota} reserva${ota!==1?'s':''} de Booking/Airbnb</small></div>
+ <div class="kpi ${evOpen.some(e=>e.status==='novo')?'hot':''}"><span>Eventos em negociação</span><b>${evOpen.length}</b><small>${D.events.filter(e=>e.status==='novo').length} novo(s)</small></div></div>
+ <div class="two"><div class="card"><h2>Pedidos para confirmar <small>${pend.length?'toque para ver e confirmar':''}</small></h2><div class="list">${pend.length?pend.map(b=>liB(b)).join(''):'<p class="empty">Nenhum pedido pendente.</p>'}</div></div>
+ <div class="card"><h2>Hoje</h2><div class="list">${arr.map(b=>liB(b,'Chegada')).join('')}${dep.map(b=>liB(b,'Saída')).join('')}${!arr.length&&!dep.length?'<p class="empty">Sem chegadas ou saídas hoje.</p>':''}</div></div></div>
+ <div class="card"><h2>Ocupação dia a dia <small>próximos 30 dias · fins de semana em laranja</small></h2><div class="occ">${days.map(([d,o])=>{const wd=R.parse(d).getDay();return `<div class="${wd===5||wd===6?'we':''}" style="height:${Math.max(3,o.p*100)}%" data-t="${R.nice(d)}: ${o.used}/${o.units}"></div>`}).join('')}</div><div class="occx"><span>${R.nice(t)}</span><span>${R.nice(R.add(t,14))}</span><span>${R.nice(R.add(t,29))}</span></div></div>
+ <div class="two"><div class="card"><h2>Próximas chegadas</h2><div class="list">${next.map(b=>liB(b)).join('')||'<p class="empty">Nada nos próximos dias.</p>'}</div></div>
+ <div class="card"><h2>Avisos enviados no WhatsApp <small><a href="#config">configurar</a></small></h2><div class="list">${D.notifs.slice(0,6).map(n=>`<div class="li" style="cursor:default"><span class="dot" style="background:${n.status==='enviado'?'var(--ok)':'var(--line)'}"></span><div><b style="white-space:normal;font-weight:500">${R.esc(n.msg.split('\n')[0])}</b><small>${ago(n.at)} · ${n.status}</small></div><span></span></div>`).join('')||'<p class="empty">Nenhum aviso ainda.</p>'}</div></div></div>`}
+const liB=(b,tag)=>`<div class="li" data-b="${b.id}"><span class="dot" style="background:${R.SOURCES[b.source].c}"></span><div><b>${R.esc(b.guest)}</b><small>${tag?tag+' · ':''}${room(b.room).short} · ${R.br(b.ci).slice(0,5)} → ${R.br(b.co).slice(0,5)} · ${R.SOURCES[b.source].n}</small></div>${pill(R.STATUS,b.status)}</div>`;
+bind.geral=()=>commonBind();
+function commonBind(){document.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>openB(el.dataset.b));document.querySelectorAll('[data-new]').forEach(el=>el.onclick=()=>newB(el.dataset.new))}
+
+/* ---------- calendário (mapa) ---------- */
+function mapa(){const DAYS=innerWidth<700?10:21,CW=innerWidth<700?52:48,LW=innerWidth<700?110:170;const days=Array.from({length:DAYS},(_,i)=>R.add(tapeStart,i)),end=R.add(tapeStart,DAYS),t=R.today();
+ let rows="",bars="",top=50;const cols=`${LW}px repeat(${DAYS},${CW}px)`;
+ rows+=`<div class="rh" style="border-top:0;font-weight:500;color:var(--soft)">Acomodação</div>`+days.map(d=>{const dt=R.parse(d),we=[0,6].includes(dt.getDay());return `<div class="dh ${d===t?'td':''} ${we?'we':''}">${R.WD[dt.getDay()]}<b>${dt.getDate()}</b>${dt.getDate()===1||d===tapeStart?R.MO[dt.getMonth()]:''}</div>`}).join('');
+ D.rooms.forEach(r=>{rows+=`<div class="grp">${R.esc(r.short)}</div><div class="grpfill" style="grid-column:span ${DAYS}"></div>`;top+=29;
+  r.units.forEach(u=>{rows+=`<div class="rh">${R.esc(u)}<small>até ${r.cap} pessoas</small></div>`+days.map(d=>{const we=[0,6].includes(R.parse(d).getDay());return `<div class="c ${we?'we':''} ${d===t?'td':''}" data-r="${r.id}" data-u="${R.esc(u)}" data-d="${d}" title="${R.esc(u)} · ${R.nice(d)}"></div>`}).join('');
+   const items=D.bookings.filter(b=>b.room===r.id&&b.unit===u&&b.status!=='cancelada'&&b.status!=='recusada'&&b.ci<end&&b.co>tapeStart).map(b=>({...b,kind:'b'})).concat(D.blocks.filter(b=>b.room===r.id&&b.unit===u&&b.ci<end&&b.co>tapeStart).map(b=>({...b,kind:'x'})));
+   items.forEach(b=>{const s=Math.max(-0.5,R.nights(tapeStart,b.ci)+0.5),e=Math.min(DAYS+0.5,R.nights(tapeStart,b.co)+0.5);const left=LW+s*CW+2,w=(e-s)*CW-4;
+    const c=b.kind==='x'?R.SOURCES.bloqueio.c:R.SOURCES[b.source].c,op=b.status==='concluida'?.55:1;
+    bars+=`<button class="bk ${b.status==='pendente'?'pend':''}" style="left:${left}px;top:${top+7}px;width:${w}px;background:${c};opacity:${op}" ${b.kind==='x'?`data-x="${b.id}"`:`data-b="${b.id}"`} title="${R.esc(b.kind==='x'?'Bloqueio: '+b.reason:b.guest)}"><span>${R.esc(b.kind==='x'?'Bloqueado':b.guest)}</span><small>${b.kind==='x'?R.esc(b.reason):(b.status==='pendente'?'Pendente · ':'')+R.SOURCES[b.source].n}</small></button>`});
+   top+=53})});
+ return `<div class="head"><div><h1>Calendário</h1><p>Todas as reservas do site, Booking, Airbnb e WhatsApp num só lugar. Toque num dia vazio para reservar ou bloquear.</p></div><div class="acts"><button class="btn gh" data-new="block">Bloquear datas</button><button class="btn pri" data-new="booking">+ Nova reserva</button></div></div>
+ <div class="tbar"><button class="btn gh sm" id="tp">‹ Anterior</button><b>${R.br(tapeStart).slice(0,5)} – ${R.br(R.add(end,-1)).slice(0,5)}</b><button class="btn gh sm" id="tn">Próximo ›</button><button class="btn gh sm" id="tt">Hoje</button><span style="flex:1"></span><div class="legend">${Object.entries(R.SOURCES).map(([k,s])=>`<span class="src"><i style="background:${s.c}"></i>${s.n}</span>`).join('')}<span><i class="pend"></i>Pendente</span></div></div>
+ <div class="tape"><div class="tg" style="grid-template-columns:${cols};width:${LW+DAYS*CW}px">${rows}${bars}</div></div>`}
+bind.mapa=()=>{commonBind();const DAYS=innerWidth<700?10:21;
+ $('#tp').onclick=()=>{tapeStart=R.add(tapeStart,-Math.round(DAYS/2));render()};$('#tn').onclick=()=>{tapeStart=R.add(tapeStart,Math.round(DAYS/2));render()};$('#tt').onclick=()=>{tapeStart=R.add(R.today(),-2);render()};
+ document.querySelectorAll('.c').forEach(c=>c.onclick=()=>newB('booking',{room:c.dataset.r,unit:c.dataset.u,ci:c.dataset.d,co:R.add(c.dataset.d,2)}));
+ document.querySelectorAll('[data-x]').forEach(el=>el.onclick=()=>openX(el.dataset.x))};
+
+/* ---------- reservas ---------- */
+function reservas(){const q=flt.q.toLowerCase();
+ const list=D.bookings.filter(b=>(flt.status==='todas'||(flt.status==='ativos'?active(b):b.status===flt.status))&&(flt.source==='todas'||b.source===flt.source)&&(!q||[b.guest,b.id,b.phone,b.email,room(b.room).short].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.ci<b.ci?-1:1);
+ return `<div class="head"><div><h1>Reservas</h1><p>${list.length} reserva${list.length!==1?'s':''} na lista</p></div><div class="acts"><button class="btn pri" data-new="booking">+ Nova reserva</button></div></div>
+ <div class="card" style="display:grid;gap:12px"><div class="filters"><input id="fq" placeholder="Buscar por nome, código, telefone…" value="${R.esc(flt.q)}" aria-label="Buscar"><select id="fs" aria-label="Status"><option value="ativos">Ativas</option><option value="todas">Todas</option>${Object.entries(R.STATUS).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('')}</select><select id="fo" aria-label="Origem"><option value="todas">Todas as origens</option>${Object.entries(R.SOURCES).filter(([k])=>k!=='bloqueio').map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('')}</select></div>
+ <div class="tw"><table class="stack"><thead><tr><th>Hóspede</th><th>Acomodação</th><th>Chegada</th><th>Saída</th><th>Origem</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>${list.map(b=>`<tr data-b="${b.id}"><td data-l="Hóspede"><b>${R.esc(b.guest)}</b><br><span class="code">${b.id}</span></td><td data-l="Acomodação">${R.esc(room(b.room).short)}<br><small style="color:var(--soft)">${R.esc(b.unit)}</small></td><td data-l="Chegada" class="nw">${R.br(b.ci)}</td><td data-l="Saída" class="nw">${R.br(b.co)}<br><small style="color:var(--soft)">${R.nights(b.ci,b.co)} noites</small></td><td data-l="Origem">${src(b.source)}</td><td data-l="Status">${pill(R.STATUS,b.status)}</td><td data-l="Total" class="num">${b.total?R.brl(b.total):'<small style="color:var(--soft)">pago na plataforma</small>'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nenhuma reserva com esses filtros.</td></tr>'}</tbody></table></div></div>`}
+bind.reservas=()=>{commonBind();$('#fs').value=flt.status;$('#fo').value=flt.source;
+ $('#fq').oninput=e=>{flt.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#fq');i.focus();i.setSelectionRange(p,p)};
+ $('#fs').onchange=e=>{flt.status=e.target.value;render()};$('#fo').onchange=e=>{flt.source=e.target.value;render()}};
+
+/* ---------- eventos ---------- */
+function eventos(){return `<div class="head"><div><h1>Eventos</h1><p>Do primeiro contato ao evento realizado.</p></div><div class="acts"><a class="btn gh" href="reservar.html#eventos" target="_blank" rel="noopener">Formulário público ↗</a><button class="btn pri" id="newev">+ Novo evento</button></div></div>
+ <div class="kan">${Object.entries(R.EVSTATUS).map(([k,s])=>{const L=D.events.filter(e=>e.status===k).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);return `<div class="col"><h3><span style="color:${s.c};font-weight:600">${s.n}</span><span>${L.length}</span></h3>${L.map(e=>`<div class="ev" data-e="${e.id}"><b>${R.esc(e.type)}</b><small>${R.esc(e.name)}</small><small>${e.date?R.nice(e.date):'Data a definir'} · ${e.guests||'?'} convidados</small>${e.value?`<span class="val">${R.brl(e.value)}</span>`:''}</div>`).join('')}</div>`}).join('')}</div>`}
+bind.eventos=()=>{document.querySelectorAll('[data-e]').forEach(el=>el.onclick=()=>openE(el.dataset.e));$('#newev').onclick=()=>openE(null)};
+
+/* ---------- canais (iCal) ---------- */
+const CH_HELP={booking:['Extranet do Booking → Tarifas e disponibilidade → Sincronizar calendários','Para cada acomodação, clique em Exportar calendário e copie o link .ics','Cole o link aqui e, no Booking, importe o link do site (abaixo) para fechar as datas vendidas aqui'],
+ airbnb:['Airbnb → Calendário → Disponibilidade → Conectar calendários','Copie o link de exportação (.ics) de cada anúncio','Cole aqui e importe no Airbnb o link do site']};
+function canais(){const units=D.rooms.flatMap(r=>r.units.map(u=>[r.id,u,r.short]));
+ return `<div class="head"><div><h1>Canais e sincronização</h1><p>O painel lê os calendários do Booking, Airbnb e outras plataformas e bloqueia as datas automaticamente. O site também oferece um calendário para elas importarem.</p></div><div class="acts"><button class="btn pri" id="syncall">Sincronizar tudo</button></div></div>
+ <div class="note">${R.remote?'O servidor busca os calendários sozinho a cada 15 minutos. Use “Sincronizar agora” depois de colar ou trocar um link.':'Na versão publicada, um pequeno servidor busca os calendários a cada 15 minutos sozinho. Nesta demonstração o navegador não consegue baixar os links do Booking diretamente, então você pode colar o conteúdo do arquivo .ics ou enviá-lo para testar a importação.'}</div>
+ <div class="chg">${D.channels.map(c=>`<div class="card ch"><div class="top"><div class="tt"><span class="logo" style="background:${R.SOURCES[c.id]?.c||'#555'}">${c.name[0]}</span><div><b>${R.esc(c.name)}</b><small>${c.last?'Sincronizado '+ago(c.last):'Nunca sincronizado'} · ${D.bookings.filter(b=>b.source===c.id&&active(b)).length} reservas ativas</small></div></div><span class="okdot">● Conectado</span></div>
+  <ol class="steps">${(CH_HELP[c.id]||['Copie o link de exportação de calendário (.ics) da plataforma','Cole o link aqui']).map(s=>`<li>${s}</li>`).join('')}</ol>
+  ${units.map(([r,u,s])=>`<label class="fld">Link iCal · ${R.esc(u)}<input data-url="${c.id}|${r}|${R.esc(u)}" placeholder="https://admin.booking.com/hotel/hoteladmin/ical.html?t=…" value="${R.esc(c.urls?.[r+'|'+u]||'')}"></label>`).join('')}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gh sm" data-sync="${c.id}">Sincronizar agora</button><button class="btn gh sm" data-ics="${c.id}">Importar arquivo .ics</button></div></div>`).join('')}
+  <div class="card ch"><div class="tt"><span class="logo" style="background:#555">+</span><div><b>Outra plataforma</b><small>Expedia, Decolar, Google, Hotels.com…</small></div></div><p class="hint" style="margin:0">Qualquer plataforma que exporte calendário iCal funciona do mesmo jeito.</p><div class="row"><label class="fld">Nome<input id="chn" placeholder="Ex.: Expedia"></label></div><button class="btn gh sm" id="chadd" style="justify-self:start">Adicionar canal</button></div></div>
+ <div class="card" id="impbox" hidden><h2>Importar calendário <small id="impch"></small></h2><div class="row"><label class="fld">Acomodação<select id="impu">${units.map(([r,u])=>`<option value="${r}|${R.esc(u)}">${R.esc(u)}</option>`).join('')}</select></label><label class="fld">Arquivo .ics<input type="file" id="impf" accept=".ics,text/calendar"></label></div><label class="fld">Ou cole o conteúdo do calendário<textarea id="impt" placeholder="BEGIN:VCALENDAR…"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="impgo">Importar</button><button class="btn gh sm" id="impex">Usar um exemplo do Booking</button></div><p class="res" id="impres" hidden></p></div>
+ <div class="card"><h2>Calendário do site para as plataformas <small>exportação</small></h2><p class="hint" style="margin:0 0 12px">Cada acomodação tem um link que o Booking e o Airbnb leem para fechar as datas vendidas pelo site, WhatsApp ou bloqueadas aqui.</p>
+  ${D.rooms.map(r=>`<div class="fld" style="margin-bottom:12px">${R.esc(r.short)}<div style="display:flex;gap:8px"><input readonly value="${R.remote?R.cfg.url+'/functions/v1/ical?room='+r.id:'https://reservas.recantodosmachados.com.br/ical/'+r.id+'.ics'}" style="flex:1" aria-label="Link iCal ${R.esc(r.short)}"><button class="btn gh sm" data-copy="${r.id}">Copiar</button><button class="btn gh sm" data-prev="${r.id}">Ver conteúdo</button></div></div>`).join('')}
+  <label class="fld" id="prevw" hidden>Conteúdo atual<textarea id="prevt" readonly style="min-height:160px"></textarea></label></div>`}
+bind.canais=()=>{let ch=null;
+ document.querySelectorAll('[data-url]').forEach(i=>i.onchange=()=>{const [c,r,u]=i.dataset.url.split('|');const C=D.channels.find(x=>x.id===c);C.urls=C.urls||{};C.urls[r+'|'+u]=i.value.trim();R.save();toast('Link salvo')});
+ const sync=async c=>{if(R.remote){await R.save();const {data:{session}}=await R.sb.auth.getSession();toast('Sincronizando…');
+   try{const res=await fetch(R.cfg.url+'/functions/v1/ical-sync',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:R.cfg.anon}});const j=await res.json();if(!res.ok)throw new Error(j.error||res.status);
+    D=await R.ready('admin');render();const t=j.report.reduce((a,x)=>({added:a.added+x.added,removed:a.removed+x.removed,failed:a.failed+x.failed}),{added:0,removed:0,failed:0});
+    toast(`Sincronizado: ${t.added} nova(s), ${t.removed} cancelada(s)${t.failed?`, ${t.failed} link(s) com erro`:''}`)}catch(e){toast('Erro ao sincronizar: '+e.message)}return}
+  const C=D.channels.find(x=>x.id===c);const urls=Object.entries(C.urls||{}).filter(([,v])=>v);
+  if(!urls.length){C.last=new Date().toISOString();R.save();render();toast(C.name+': sincronizado (dados de exemplo). Cole os links reais para ler as reservas.');return}
+  let ok=0,fail=0,tot={added:0,updated:0,removed:0};for(const [k,url] of urls){const [r,u]=k.split('|');try{const res=await fetch(url);if(!res.ok)throw 0;const s=R.importICS(D,c,r,u,await res.text());ok++;tot.added+=s.added;tot.updated+=s.updated;tot.removed+=s.removed}catch(e){fail++}}
+  C.last=new Date().toISOString();if(tot.added||tot.removed)R.notify(D,'sync',`🔄 ${C.name}: ${tot.added} nova(s), ${tot.removed} cancelada(s) no calendário`);R.save();render();
+  toast(fail?`${C.name}: o navegador bloqueou ${fail} link(s). Na versão publicada o servidor busca sozinho. Use “Importar arquivo .ics” para testar.`:`${C.name}: ${tot.added} nova(s), ${tot.updated} alterada(s), ${tot.removed} cancelada(s)`)};
+ document.querySelectorAll('[data-sync]').forEach(b=>b.onclick=()=>sync(b.dataset.sync));
+ $('#syncall').onclick=async()=>{if(R.remote)return sync();for(const c of D.channels)await sync(c.id)};
+ document.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>{ch=b.dataset.ics;$('#impbox').hidden=false;$('#impch').textContent=D.channels.find(x=>x.id===ch).name;$('#impbox').scrollIntoView({behavior:'smooth'})});
+ $('#impf').onchange=async e=>{const f=e.target.files[0];if(f)$('#impt').value=await f.text()};
+ $('#impex').onclick=()=>{const a=R.add(R.today(),18),b=R.add(a,3),c=R.add(R.today(),30),d=R.add(c,2),f=x=>x.replace(/-/g,'');$('#impt').value=`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Booking.com//NONSGML//EN\nBEGIN:VEVENT\nUID:exemplo-${f(a)}@booking.com\nDTSTART;VALUE=DATE:${f(a)}\nDTEND;VALUE=DATE:${f(b)}\nSUMMARY:CLOSED - Not available\nEND:VEVENT\nBEGIN:VEVENT\nUID:exemplo-${f(c)}@booking.com\nDTSTART;VALUE=DATE:${f(c)}\nDTEND;VALUE=DATE:${f(d)}\nSUMMARY:CLOSED - Not available\nEND:VEVENT\nEND:VCALENDAR`};
+ $('#impgo').onclick=()=>{const txt=$('#impt').value;if(!/BEGIN:VCALENDAR/.test(txt)){$('#impres').hidden=false;$('#impres').textContent='Isso não parece um calendário .ics.';return}
+  const [r,u]=$('#impu').value.split('|');const s=R.importICS(D,ch,r,u,txt);const C=D.channels.find(x=>x.id===ch);C.last=new Date().toISOString();
+  if(s.added||s.removed)R.notify(D,'sync',`🔄 ${C.name}: ${s.added} nova(s), ${s.removed} cancelada(s) em ${u}`);R.save();
+  $('#impres').hidden=false;$('#impres').textContent=`${s.found} período(s) no calendário: ${s.added} nova(s) reserva(s), ${s.updated} alterada(s), ${s.removed} cancelada(s). Já aparecem no Calendário.`;nav()};
+ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.value);toast('Link copiado')}catch(e){b.previousElementSibling.select();toast('Selecione e copie o link')}});
+ document.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>{$('#prevw').hidden=false;$('#prevt').value=R.exportICS(D,b.dataset.prev)});
+ $('#chadd').onclick=()=>{const n=$('#chn').value.trim();if(!n){$('#chn').focus();return}const id=n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').slice(0,12)||'canal';if(D.channels.some(c=>c.id===id)){toast('Esse canal já existe');return}
+  D.channels.push({id,name:n,url:'',last:null,count:0,status:'ok'});R.SOURCES[id]=R.SOURCES[id]||{n,c:'#555'};save()}};
+
+/* ---------- ajustes ---------- */
+function config(){const s=D.settings,on=s.notifyOn;
+ return `<div class="head"><div><h1>Ajustes</h1><p>Acomodações, preços, avisos no WhatsApp e regras.</p></div></div>
+ <div class="card"><h2>Avisos no WhatsApp <small>via CallMeBot, gratuito</small></h2>
+  <ol class="steps" style="margin-bottom:12px"><li>Salve nos contatos o número do CallMeBot indicado em <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener">callmebot.com</a>.</li><li>Envie para ele pelo WhatsApp: <b>I allow callmebot to send me messages</b></li><li>Você recebe uma chave (apikey). Cole abaixo junto com o seu número.</li></ol>
+  <div class="row"><label class="fld">Seu WhatsApp com DDI<input id="cp" inputmode="tel" placeholder="+55 48 99695-8608" value="${R.esc(s.cmb.phone)}"></label><label class="fld">Chave do CallMeBot (apikey)<input id="ck" placeholder="${s.cmb.hasKey?'Chave salva · deixe vazio para manter':'123456'}" value="${R.esc(s.cmb.key||'')}"></label></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin:14px 0">${[['site','Nova reserva pelo site'],['event','Novo pedido de evento'],['sync','Mudanças no Booking/Airbnb'],['cancel','Cancelamentos']].map(([k,n])=>`<label class="tog"><input type="checkbox" data-on="${k}" ${on[k]!==false?'checked':''}>${n}</label>`).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="csave">Salvar</button><button class="btn gh sm" id="ctest">Enviar mensagem de teste</button></div>
+  <p class="res" style="margin-top:12px">${R.remote?'Os avisos saem do servidor; a chave fica guardada no banco e não aparece no site.':'Na demonstração, o aviso é disparado pelo navegador de quem faz a reserva. Na versão publicada ele sai do servidor, e a chave nunca fica exposta no site.'}</p></div>
+ <div class="card"><h2>Acomodações e preços <small>diária para até 2 pessoas · crianças a partir de 6 anos contam como adulto</small></h2><div class="rooms">${D.rooms.map(r=>`<div class="rm" data-rm="${r.id}"><label class="fld">Nome<input data-k="short" value="${R.esc(r.short)}"></label><label class="fld">Unidades <span>(separe por vírgula)</span><input data-k="units" value="${R.esc(r.units.join(', '))}"></label><label class="fld">Capacidade<input data-k="cap" type="number" min="1" max="8" value="${r.cap}"></label><label class="fld">Diária 2 pessoas<input data-k="price" type="number" min="0" value="${r.price}"></label><label class="fld">Diária 1 pessoa<input data-k="single" type="number" min="0" value="${r.single}"></label><label class="fld">Pessoa extra/noite<input data-k="extra" type="number" min="0" value="${r.extra}"></label></div>`).join('')}</div>
+  <p class="hint" style="margin:10px 0">${D.rooms.some(r=>r.sample)?'Os preços da Suíte Família e do Estúdio são exemplos: troque pelos valores reais. A Suíte Deluxe usa os valores do Booking.':''}</p><button class="btn pri sm" id="rsave">Salvar acomodações</button></div>
+ <div class="card"><h2>Regras e acesso</h2><div class="row"><label class="fld">Check-in<input id="sci" value="${R.esc(s.checkin)}"></label><label class="fld">Check-out<input id="sco" value="${R.esc(s.checkout)}"></label><label class="fld">Cancelamento grátis até (dias antes)<input id="scd" type="number" min="0" value="${s.cancelDays}"></label>${R.remote?'':`<label class="fld">PIN do painel<input id="spin" inputmode="numeric" value="${R.esc(s.pin)}"></label>`}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri sm" id="ssave">Salvar</button>${R.remote?'':'<button class="btn bad sm" id="sreset">Restaurar dados de exemplo</button>'}<button class="btn gh sm" id="slogout">Sair</button></div></div>
+ <div class="card"><h2>Histórico de avisos</h2><div class="list">${D.notifs.map(n=>`<div class="li" style="cursor:default"><span class="dot" style="background:${n.status==='enviado'?'var(--ok)':'var(--line)'}"></span><div><b style="white-space:pre-wrap;font-weight:500">${R.esc(n.msg)}</b><small>${new Date(n.at).toLocaleString('pt-BR')} · ${n.status}</small></div><span></span></div>`).join('')||'<p class="empty">Nenhum aviso.</p>'}</div></div>`}
+bind.config=()=>{const s=D.settings;
+ $('#csave').onclick=()=>{s.cmb={phone:$('#cp').value.trim(),key:$('#ck').value.trim()};document.querySelectorAll('[data-on]').forEach(i=>s.notifyOn[i.dataset.on]=i.checked);R.save();toast('Avisos salvos')};
+ $('#ctest').onclick=()=>{s.cmb={phone:$('#cp').value.trim(),key:$('#ck').value.trim()};if(!s.cmb.phone||(!s.cmb.key&&!s.cmb.hasKey)){toast('Preencha o número e a chave do CallMeBot');return}
+  if(R.remote){R.save().then(async()=>{const {data,error}=await R.sb.rpc('notify_test');toast(error?'Erro: '+error.message:'Teste '+data+'. Confira seu WhatsApp.');D=await R.ready('admin');render()});return}
+  const e=R.notify(D,'test','✅ Teste do painel do Recanto dos Machados. Os avisos de reserva vão chegar aqui.');R.save();render();toast('Teste '+e.status+'. Confira seu WhatsApp.')};
+ $('#rsave').onclick=()=>{let bad='';document.querySelectorAll('[data-rm]').forEach(el=>{const r=room(el.dataset.rm);el.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(k==='units'){const u=i.value.split(',').map(x=>x.trim()).filter(Boolean);if(!u.length)bad='Cada acomodação precisa de ao menos uma unidade.';else{const gone=r.units.filter(x=>!u.includes(x)&&D.bookings.some(b=>b.unit===x&&active(b)));if(gone.length)bad=`A unidade ${gone[0]} tem reservas ativas; mova-as antes de remover.`;else r.units=u}}else if(k==='short')r.short=i.value.trim()||r.short;else{const v=+i.value;if(v>=0)r[k]=v}});r.sample=false});R.save();render();toast(bad||'Acomodações salvas')};
+ $('#ssave').onclick=()=>{s.checkin=$('#sci').value.trim();s.checkout=$('#sco').value.trim();s.cancelDays=Math.max(0,+$('#scd').value||0);if($('#spin')&&$('#spin').value.trim().length>=4)s.pin=$('#spin').value.trim();R.save();toast('Regras salvas')};
+ $('#sreset')&&($('#sreset').onclick=()=>{if($('#sreset').dataset.c){D=R.reset();render();toast('Dados de exemplo restaurados')}else{$('#sreset').dataset.c=1;$('#sreset').textContent='Toque de novo para apagar tudo e restaurar'}});
+ $('#slogout').onclick=async()=>{try{sessionStorage.removeItem('rdm.auth')}catch(e){}if(R.remote)await R.sb.auth.signOut();location.reload()}};
+
+/* ---------- gaveta ---------- */
+function drawer(title,sub,body,foot){closeD();const s=document.createElement('div');s.className='scrim';s.onclick=closeD;const d=document.createElement('aside');d.className='drawer';d.setAttribute('role','dialog');d.setAttribute('aria-label',title);
+ d.innerHTML=`<div class="dh2"><div><h2>${title}</h2>${sub?`<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${sub}</div>`:''}</div><button class="x" aria-label="Fechar">×</button></div><div class="db">${body}</div>${foot?`<div class="df">${foot}</div>`:''}`;
+ document.body.append(s,d);d.querySelector('.x').onclick=closeD;d.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});d.querySelector('.x').focus();return d}
+function closeD(){document.querySelectorAll('.scrim,.drawer').forEach(x=>x.remove())}
+
+function openB(id){const b=D.bookings.find(x=>x.id===id);if(!b)return;const r=room(b.room),n=R.nights(b.ci,b.co),ota=['booking','airbnb'].includes(b.source)||!R.SOURCES[b.source]||(b.ext&&b.source!=='site');
+ const first=(b.guest||'').split(' ')[0];
+ const tConf=`Olá, ${first}! Aqui é do Recanto dos Machados. Sua reserva ${b.id} está CONFIRMADA: ${r.short}, ${R.br(b.ci)} a ${R.br(b.co)} (${n} noites)${b.total?`, total ${R.brl(b.total)}`:''}. Para garantir, faça o pré-pagamento por transferência: [dados bancários]. Check-in ${D.settings.checkin}. Até breve!`;
+ const tRef=`Olá, ${first}! Aqui é do Recanto dos Machados. Infelizmente não temos ${r.short} disponível de ${R.br(b.ci)} a ${R.br(b.co)}. Posso te sugerir outras datas ou acomodação?`;
+ const unitsFree=r.units.filter(u=>u===b.unit||R.unitFree(D,b.room,u,b.ci,b.co,b.id));
+ const d=drawer(R.esc(b.guest),pill(R.STATUS,b.status)+src(b.source)+`<span class="code">${b.id}</span>`,
+ `${b.status==='pendente'?`<div class="note">Pedido feito pelo site ${ago(b.created)}. A acomodação fica pré-reservada até você confirmar ou recusar.</div>`:''}
+ ${ota?`<div class="note" style="background:var(--hover);border-color:var(--line)">Reserva importada do calendário ${R.SOURCES[b.source]?.n||''}. Nome, contato e pagamento ficam na plataforma; aqui ela bloqueia as datas.</div>`:''}
+ <dl class="kv"><dt>Acomodação</dt><dd>${R.esc(r.name)}</dd><dt>Unidade</dt><dd>${unitsFree.length>1&&active(b)?`<select id="bu">${unitsFree.map(u=>`<option ${u===b.unit?'selected':''}>${R.esc(u)}</option>`).join('')}</select>`:R.esc(b.unit)}</dd><dt>Chegada</dt><dd>${R.nice(b.ci)}${b.arrival?' · '+R.esc(b.arrival):''}</dd><dt>Saída</dt><dd>${R.nice(b.co)}</dd><dt>Noites</dt><dd>${n}</dd><dt>Hóspedes</dt><dd>${b.adults} adulto(s)${b.children?`, ${b.children} criança(s)${b.kidAges?.length?' ('+b.kidAges.join(', ')+' anos)':''}`:''}</dd>${b.total?`<dt>Total</dt><dd><b>${R.brl(b.total)}</b></dd>`:''}${b.phone?`<dt>WhatsApp</dt><dd>${R.esc(b.phone)}</dd>`:''}${b.email?`<dt>E-mail</dt><dd>${R.esc(b.email)}</dd>`:''}<dt>Criada</dt><dd>${new Date(b.created).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</dd></dl>
+ <label class="fld">Observações<textarea id="bn" style="font:14px Outfit,sans-serif">${R.esc(b.notes)}</textarea></label>
+ ${b.phone?`<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn wa sm" target="_blank" rel="noopener" href="${wa(b.phone,b.status==='pendente'||b.status==='confirmada'?tConf:`Olá, ${first}! Aqui é do Recanto dos Machados.`)}">${b.status==='pendente'?'Enviar confirmação no WhatsApp':'Abrir conversa no WhatsApp'}</a></div>`:''}`,
+ [b.status==='pendente'&&`<button class="btn ok" data-s="confirmada">Confirmar reserva</button><button class="btn bad" data-s="recusada">Recusar</button>`,
+  b.status==='confirmada'&&b.ci<=R.today()&&`<button class="btn ok" data-s="hospedado">Fazer check-in</button>`,
+  b.status==='hospedado'&&`<button class="btn ok" data-s="concluida">Fazer check-out</button>`,
+  ['confirmada','pendente'].includes(b.status)&&!ota&&`<button class="btn bad" data-s="cancelada">Cancelar</button>`,
+  `<button class="btn gh" id="bsave">Salvar observações</button>`].filter(Boolean).join(''));
+ d.querySelector('#bu')&&(d.querySelector('#bu').onchange=e=>{b.unit=e.target.value;R.save();render();toast('Unidade alterada')});
+ d.querySelector('#bsave').onclick=()=>{b.notes=d.querySelector('#bn').value;R.save();toast('Observações salvas')};
+ d.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const s=x.dataset.s;
+  if(['cancelada','recusada'].includes(s)&&!x.dataset.c){x.dataset.c=1;x.textContent=s==='cancelada'?'Toque para confirmar o cancelamento':'Toque para confirmar a recusa';return}
+  b.status=s;if(s==='cancelada')R.notify(D,'cancel',`❌ Reserva ${b.id} cancelada: ${b.guest}, ${r.short}, ${R.br(b.ci)} a ${R.br(b.co)}`);R.save();render();openB(b.id);
+  toast({confirmada:'Reserva confirmada. Envie a confirmação ao hóspede no WhatsApp.',recusada:'Pedido recusado e datas liberadas.',hospedado:'Check-in feito',concluida:'Check-out feito',cancelada:'Reserva cancelada e datas liberadas'}[s]);
+  if(s==='recusada'&&b.phone)window.open(wa(b.phone,tRef),'_blank','noopener')})}
+
+function openX(id){const x=D.blocks.find(b=>b.id===id);const d=drawer('Datas bloqueadas','',`<dl class="kv"><dt>Unidade</dt><dd>${R.esc(x.unit)}</dd><dt>De</dt><dd>${R.nice(x.ci)}</dd><dt>Até</dt><dd>${R.nice(x.co)}</dd><dt>Motivo</dt><dd>${R.esc(x.reason)}</dd></dl>`,`<button class="btn bad" id="xdel">Liberar datas</button>`);
+ d.querySelector('#xdel').onclick=()=>{D.blocks=D.blocks.filter(b=>b.id!==id);closeD();save();toast('Datas liberadas')}}
+
+function newB(kind,pre={}){const isB=kind==='booking';const r0=pre.room||D.rooms[0].id;const ci=pre.ci||R.today(),co=pre.co||R.add(ci,2);
+ const d=drawer(isB?'Nova reserva':'Bloquear datas','',`<p class="hint" style="margin:0">${isB?'Para reservas feitas por WhatsApp, telefone ou balcão.':'Para manutenção, uso próprio ou datas vendidas fora das plataformas.'}</p>
+ <div class="row"><label class="fld">Acomodação<select id="nr">${D.rooms.map(r=>`<option value="${r.id}" ${r.id===r0?'selected':''}>${R.esc(r.short)}</option>`).join('')}</select></label><label class="fld">Unidade<select id="nu"></select></label></div>
+ <div class="row"><label class="fld">Chegada<input type="date" id="nci" value="${ci}"></label><label class="fld">Saída<input type="date" id="nco" value="${co}"></label></div>
+ ${isB?`<div class="row"><label class="fld">Nome do hóspede<input id="ng"></label><label class="fld">WhatsApp<input id="np" inputmode="tel"></label></div><div class="row"><label class="fld">Adultos<input id="na" type="number" min="1" max="8" value="2"></label><label class="fld">Crianças<input id="nk" type="number" min="0" max="6" value="0"></label><label class="fld">Origem<select id="ns"><option value="direto">WhatsApp / direto</option><option value="site">Site</option></select></label></div><label class="fld">Valor total (R$) <span>calculado pela tabela, pode ajustar</span><input id="nt" type="number" min="0"></label>`:`<label class="fld">Motivo<input id="nm" placeholder="Ex.: manutenção, uso da família"></label>`}
+ <p class="err" id="ne" style="color:var(--bad);margin:0" role="alert"></p>`,`<button class="btn pri" id="ngo">${isB?'Salvar reserva':'Bloquear'}</button>`);
+ const q=s=>d.querySelector(s);
+ const units=()=>{const r=room(q('#nr').value),ci=q('#nci').value,co=q('#nco').value;q('#nu').innerHTML=r.units.map(u=>{const f=ci&&co&&co>ci&&R.unitFree(D,r.id,u,ci,co);return `<option ${u===pre.unit?'selected':''} ${f?'':'disabled'}>${R.esc(u)}${f?'':' (ocupada)'}</option>`}).join('');
+  if(isB&&ci&&co&&co>ci){q('#nt').value=R.quote(r,ci,co,+q('#na').value||1,0).total}};
+ ['#nr','#nci','#nco','#na'].forEach(s=>q(s)&&q(s).addEventListener('change',units));units();
+ q('#ngo').onclick=()=>{const r=q('#nr').value,u=q('#nu').value,ci=q('#nci').value,co=q('#nco').value,e=q('#ne');
+  if(!ci||!co||co<=ci){e.textContent='A saída precisa ser depois da chegada.';return}
+  if(!u||!R.unitFree(D,r,u,ci,co)){e.textContent='Essa unidade não está livre nessas datas.';return}
+  if(isB){const g=q('#ng').value.trim();if(!g){e.textContent='Informe o nome do hóspede.';q('#ng').focus();return}
+   if((+q('#na').value||1)+(+q('#nk').value||0)>room(r).cap){e.textContent='Mais pessoas do que a capacidade da acomodação.';return}
+   D.bookings.push({id:R.uid(q('#ns').value==='site'?'RM':'DI'),room:r,unit:u,ci,co,adults:+q('#na').value||1,children:+q('#nk').value||0,source:q('#ns').value,status:'confirmada',guest:g,phone:q('#np').value.trim(),email:'',notes:'',arrival:'',total:+q('#nt').value||0,created:new Date().toISOString(),ext:null});toast('Reserva salva')}
+  else{D.blocks.push({id:R.uid('BL'),room:r,unit:u,ci,co,reason:q('#nm').value.trim()||'Bloqueado'});toast('Datas bloqueadas')}
+  closeD();save()}}
+
+function openE(id){const e=id?D.events.find(x=>x.id===id):{id:R.uid('EV'),type:'Casamento',date:'',guests:0,name:'',phone:'',email:'',space:'',notes:'',value:0,status:'novo',created:new Date().toISOString()};const isNew=!id;
+ const d=drawer(isNew?'Novo evento':R.esc(e.type)+' · '+R.esc(e.name),isNew?'':pill(R.EVSTATUS,e.status)+`<span class="code">${e.id}</span>`,
+ `<div class="row"><label class="fld">Tipo<input id="et" value="${R.esc(e.type)}"></label><label class="fld">Data<input id="ed" type="date" value="${e.date}"></label><label class="fld">Convidados<input id="eg" type="number" min="0" value="${e.guests||''}"></label></div>
+ <div class="row"><label class="fld">Cliente<input id="en" value="${R.esc(e.name)}"></label><label class="fld">WhatsApp<input id="ep" value="${R.esc(e.phone)}"></label></div>
+ <div class="row"><label class="fld">Espaço<input id="es" value="${R.esc(e.space)}"></label><label class="fld">Valor do orçamento (R$)<input id="ev" type="number" min="0" value="${e.value||''}"></label></div>
+ <label class="fld">Etapa<select id="est">${Object.entries(R.EVSTATUS).map(([k,s])=>`<option value="${k}" ${k===e.status?'selected':''}>${s.n}</option>`).join('')}</select></label>
+ <label class="fld">Detalhes<textarea id="eno" style="font:14px Outfit,sans-serif">${R.esc(e.notes)}</textarea></label>
+ ${e.phone?`<a class="btn wa sm" style="justify-self:start" target="_blank" rel="noopener" href="${wa(e.phone,`Olá, ${e.name.split(' ')[0]}! Aqui é do Recanto dos Machados, sobre o seu ${e.type.toLowerCase()}${e.date?' em '+R.br(e.date):''}${e.value?`. Nossa proposta fica em ${R.brl(e.value)}`:''}.`)}">Falar no WhatsApp</a>`:''}`,
+ `<button class="btn pri" id="esave">Salvar</button>${isNew?'':'<button class="btn bad" id="edel">Excluir</button>'}`);
+ const q=s=>d.querySelector(s);
+ q('#esave').onclick=()=>{if(!q('#en').value.trim()){q('#en').focus();return}Object.assign(e,{type:q('#et').value.trim()||'Evento',date:q('#ed').value,guests:+q('#eg').value||0,name:q('#en').value.trim(),phone:q('#ep').value.trim(),space:q('#es').value.trim(),value:+q('#ev').value||0,status:q('#est').value,notes:q('#eno').value});if(isNew)D.events.push(e);closeD();save();toast('Evento salvo')};
+ q('#edel')&&(q('#edel').onclick=()=>{if(!q('#edel').dataset.c){q('#edel').dataset.c=1;q('#edel').textContent='Toque para excluir';return}D.events=D.events.filter(x=>x.id!==e.id);closeD();save()})}
+
+/* reservas chegando de outra aba (página de reservas) */
+let known=new Set(D.bookings.map(b=>b.id).concat(D.events.map(e=>e.id)));
+addEventListener('storage',ev=>{if(R.remote||ev.key!==R.KEY)return;D=R.reload();const fresh=D.bookings.filter(b=>!known.has(b.id)&&b.source==='site').concat(D.events.filter(e=>!known.has(e.id)));
+ known=new Set(D.bookings.map(b=>b.id).concat(D.events.map(e=>e.id)));if(!$('#app').hidden){if(!document.querySelector('.drawer'))render();else nav();fresh.forEach(f=>toast(f.guest?`Nova reserva pelo site: ${f.guest}`:`Novo pedido de evento: ${f.type}`))}});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view==='mapa'&&!$('#app').hidden)render()},200)});
+}
+</script>
+</body>
+</html>
