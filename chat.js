@@ -17,7 +17,7 @@ const KB=[
  {id:'quartos',t:'Quartos e suítes',k:['quarto','suite','acomodacao','cama','casal','solteiro','varanda','sacada','rede','vista','ar condicionado','ar-condicionado','tv','frigobar','banheiro','m2','tamanho','capacidade','quantas pessoas'],
   a:'A <b>Suíte Deluxe com vista para o mar</b> tem 20 m², varanda com rede, 1 cama de casal + 1 de solteiro, ar-condicionado, banheiro privativo, TV, frigobar e Wi-Fi. Também temos quartos para família.<br>Para saber qual está livre nas suas datas, a equipe confirma.',n:['precos','criancas','reservar']},
  {id:'precos',t:'Preços e disponibilidade',k:['preco','valor','quanto','custa','diaria','tarifa','orcamento','disponivel','disponibilidade','vaga','vagas','promocao','desconto','pacote','feriado','reveillon','carnaval','natal'],
-  a:'Os valores mudam conforme a data, o número de pessoas e a suíte. Me diga suas datas que eu já preparo o pedido para a equipe responder com o valor certinho. Se preferir, também dá para ver as tarifas no Booking.',handoff:true,n:['reservar','booking']},
+  a:'Os valores mudam conforme a data, o número de pessoas e a suíte. Na reserva online você escolhe as datas e já vê o valor na hora, sem precisar esperar resposta.',handoff:true,n:['reservar','booking']},
  {id:'pagamento',t:'Formas de pagamento',k:['pagamento','pagar','pix','cartao','credito','debito','dinheiro','transferencia','sinal','deposito','parcelar','parcela'],
   a:'Na pousada aceitamos <b>dinheiro</b>. O pré-pagamento é feito por <b>transferência bancária</b>, e a equipe envia as instruções depois da reserva. Para outras formas, fale com a equipe.',n:['cancelamento','reservar']},
  {id:'cancelamento',t:'Cancelamento',k:['cancelar','cancelamento','reembolso','devolucao','desistir','remarcar','alterar data','mudar data'],
@@ -52,7 +52,7 @@ const byId=Object.fromEntries(KB.map(x=>[x.id,x]));
 const LABEL={reservar:'Quero reservar',orcamento_evento:'Orçamento de evento',booking:'Ver no Booking',menu:'Ver todos os temas'};
 const lab=id=>LABEL[id]||byId[id]?.t||id;
 
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9\- ]/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\- ]/g,' ').replace(/\s+/g,' ').trim();
 const GREET=/^(oi+|ola|bom dia|boa tarde|boa noite|e ai|hey|hello|opa|tudo bem)\b/;
 const THANKS=/\b(obrigad|valeu|brigad|show|perfeito|otimo)\b/;
 const BOOK=/\b(reserv|quero ficar|hospedar|fechar|agendar|marcar)\w*/;
@@ -145,23 +145,23 @@ const answer=async it=>{await bot(it.a);
 const choose=id=>{
  if(id==='menu'){me('Ver todos os temas');bot('Escolha um tema ou escreva sua pergunta:').then(()=>chips(KB.map(x=>x.id).filter(x=>x!=='contato').concat(['contato'])));return}
  if(id==='reservar'){me('Quero reservar');bookForm();return}
- if(id==='orcamento_evento'){me('Orçamento de evento');eventForm();return}
+ if(id==='orcamento_evento'){me('Orçamento de evento');bot('Abrindo o formulário de orçamento de eventos…').then(()=>location.href='reservar.html#eventos');return}
  if(id==='booking'){me('Ver no Booking');bot('Aqui está a página da pousada no Booking, com tarifas e disponibilidade em tempo real: <a href="'+BOOKING+'" target="_blank" rel="noopener">abrir no Booking.com</a>').then(()=>chips(['reservar','menu']));return}
  const it=byId[id];me(it.t);answer(it)};
 
 const iso=d=>d.toISOString().slice(0,10);
 const br=s=>s.split('-').reverse().join('/');
 const nights=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
-const bookForm=async()=>{await bot('Ótimo! Preencha rapidinho e eu monto a mensagem para a equipe confirmar <b>valor e disponibilidade</b> com você no WhatsApp.');
+const bookForm=async()=>{await bot('Ótimo! Escolha as datas e eu te levo para a <b>reserva online</b>, com as acomodações livres e o valor na hora.');
  const t=new Date(),a=new Date(t.getTime()+864e5*7),b=new Date(t.getTime()+864e5*9);
  const f=document.createElement('form');f.className='rc-form';f.noValidate=true;
  f.innerHTML=`<div class="row2"><label>Chegada<input type="date" id="rc-ci" required min="${iso(t)}" value="${iso(a)}"></label><label>Saída<input type="date" id="rc-co" required min="${iso(t)}" value="${iso(b)}"></label></div>
  <div class="row2"><label>Adultos<select id="rc-ad">${[1,2,3,4,5,6].map(n=>`<option${n===2?' selected':''}>${n}</option>`).join('')}</select></label><label>Crianças<select id="rc-cr">${[0,1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></label></div>
  <label id="rc-idw" hidden>Idade das crianças<input id="rc-id" placeholder="Ex.: 4 e 8 anos"></label>
- <label>Seu nome<input id="rc-nm" autocomplete="given-name" placeholder="Como podemos te chamar?"></label>
- <label>Observações (opcional)<input id="rc-ob" placeholder="Ex.: aniversário, chegada tarde"></label>
+ <label hidden>Seu nome<input id="rc-nm" autocomplete="given-name" placeholder="Como podemos te chamar?"></label>
+ <label hidden>Observações (opcional)<input id="rc-ob" placeholder="Ex.: aniversário, chegada tarde"></label>
  <p class="err" id="rc-er" role="alert"></p>
- <button class="go" type="submit">Enviar pedido no WhatsApp</button>
+ <button class="go" type="submit" style="background:linear-gradient(110deg,#ff6a2b,#ff3d6e)">Ver acomodações e reservar</button>
  <p class="alt"><a id="rc-on" href="reservar.html">Reservar online agora</a> · ou veja no <a id="rc-bk" href="${BOOKING}" target="_blank" rel="noopener">Booking.com</a></p>`;
  log.appendChild(f);scroll();
  const $=s=>f.querySelector(s),cr=$('#rc-cr');
@@ -172,7 +172,7 @@ const bookForm=async()=>{await bot('Ótimo! Preencha rapidinho e eu monto a mens
   if(!ci||!co){er.textContent='Escolha as datas de chegada e saída.';return}
   if(ci<iso(new Date())){er.textContent='A chegada precisa ser hoje ou depois.';return}
   if(co<=ci){er.textContent='A saída precisa ser depois da chegada.';return}
-  er.textContent='';const n=nights(ci,co),ad=$('#rc-ad').value,c=cr.value,nm=$('#rc-nm').value.trim(),ob=$('#rc-ob').value.trim(),ids=$('#rc-id').value.trim();
+  er.textContent='';location.href='reservar.html?checkin='+ci+'&checkout='+co+'&adults='+$('#rc-ad').value;return;const n=nights(ci,co),ad=$('#rc-ad').value,c=cr.value,nm=$('#rc-nm').value.trim(),ob=$('#rc-ob').value.trim(),ids=$('#rc-id').value.trim();
   const msg=`Olá! ${nm?`Sou ${nm} e `:''}vim pelo site do Recanto dos Machados. Gostaria de reservar:\n• Chegada: ${br(ci)}\n• Saída: ${br(co)} (${n} ${n>1?'noites':'noite'})\n• ${ad} ${ad>1?'adultos':'adulto'}${c>0?`, ${c} ${c>1?'crianças':'criança'}${ids?` (${ids})`:''}`:''}${ob?`\n• Obs.: ${ob}`:''}\nPode me passar valor e disponibilidade?`;
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank','noopener');
   f.querySelectorAll('input,select,button').forEach(x=>x.disabled=true);

@@ -16,7 +16,7 @@ const nice=s=>{const d=parse(s);return WD[d.getDay()]+', '+d.getDate()+' '+MO[d.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+'-'+Math.random().toString(36).slice(2,6).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
 
-const SOURCES={site:{n:'Site',c:'#ff6a2b'},booking:{n:'Booking.com',c:'#003b95'},airbnb:{n:'Airbnb',c:'#ff385c'},direto:{n:'WhatsApp / direto',c:'#12a150'},bloqueio:{n:'Bloqueio',c:'#8a8f98'}};
+const SOURCES={site:{n:'Site',c:'#ff6a2b'},booking:{n:'Booking.com',c:'#003b95'},direto:{n:'WhatsApp / direto',c:'#12a150'},bloqueio:{n:'Bloqueio',c:'#8a8f98'}};
 const STATUS={pendente:{n:'Pendente',c:'#e8a200'},confirmada:{n:'Confirmada',c:'#12a150'},hospedado:{n:'Hospedado',c:'#0a7c8a'},concluida:{n:'Concluída',c:'#6b7280'},cancelada:{n:'Cancelada',c:'#d1173d'},recusada:{n:'Recusada',c:'#d1173d'}};
 const EVSTATUS={novo:{n:'Novo pedido',c:'#e8a200'},orcamento:{n:'Orçamento enviado',c:'#7c3aed'},confirmado:{n:'Confirmado',c:'#12a150'},realizado:{n:'Realizado',c:'#6b7280'},perdido:{n:'Perdido',c:'#d1173d'}};
 const ACTIVE=['pendente','confirmada','hospedado'];
@@ -30,14 +30,14 @@ function seed(){
   B.push({id:uid(source==='site'?'RM':source.slice(0,2).toUpperCase()),room,unit,ci:c,co,adults:ad,children:ch,source,status,guest,phone:extra.phone||'',email:extra.email||'',notes:extra.notes||'',arrival:extra.arrival||'',total:source==='booking'||source==='airbnb'?0:quote(r,c,co,ad,ch).total,created:new Date(Date.now()-864e5*(extra.ago||3)).toISOString(),ext:extra.ext||null,sample:true})};
  mk('deluxe','Deluxe 1',-2,3,'booking','hospedado','Hóspede Booking (iCal)',2,0,{ext:'booking-deluxe-001',notes:'Importado do calendário do Booking'});
  mk('familia','Família 1',0,2,'direto','confirmada','Carla Mendes',3,1,{phone:'(48) 99812-3344',arrival:'15h',ago:9});
- mk('estudio','Estúdio 1',1,4,'airbnb','confirmada','Hóspede Airbnb (iCal)',4,0,{ext:'airbnb-estudio-001'});
+ mk('estudio','Estúdio 1',1,4,'booking','confirmada','Hóspede Booking (iCal)',4,0,{ext:'booking-estudio-001'});
  mk('deluxe','Deluxe 1',3,2,'site','pendente','Marina Lopes',2,0,{phone:'(47) 99123-8899',email:'marina.l@exemplo.com',arrival:'17h',notes:'Aniversário de casamento',ago:0.2});
  mk('familia','Família 1',5,3,'site','pendente','Rafael Costa',2,2,{phone:'(41) 98877-1020',email:'rafa.costa@exemplo.com',arrival:'14h',ago:0.6});
  mk('deluxe','Deluxe 1',7,4,'booking','confirmada','Hóspede Booking (iCal)',2,0,{ext:'booking-deluxe-002'});
  mk('estudio','Estúdio 1',8,3,'site','confirmada','Juliana Prado',4,1,{phone:'(48) 99654-2211',email:'ju.prado@exemplo.com',ago:5});
  mk('familia','Família 1',12,5,'booking','confirmada','Hóspede Booking (iCal)',4,0,{ext:'booking-familia-001'});
  mk('deluxe','Deluxe 1',13,2,'direto','confirmada','Pedro e Lia',2,0,{phone:'(51) 99700-4455',ago:12});
- mk('estudio','Estúdio 1',15,6,'airbnb','confirmada','Hóspede Airbnb (iCal)',3,0,{ext:'airbnb-estudio-002'});
+ mk('estudio','Estúdio 1',15,6,'booking','confirmada','Hóspede Booking (iCal)',3,0,{ext:'booking-estudio-002'});
  mk('deluxe','Deluxe 1',-6,3,'site','concluida','Bruno Alves',2,0,{phone:'(11) 98111-2233',ago:20});
  mk('familia','Família 1',-5,3,'booking','concluida','Hóspede Booking (iCal)',3,0,{ext:'booking-familia-000'});
  const blocks=[{id:uid('BL'),room:'estudio',unit:'Estúdio 1',ci:add(t,24),co:add(t,27),reason:'Manutenção do ar-condicionado'}];
@@ -46,8 +46,7 @@ function seed(){
   {id:uid('EV'),type:'Reunião corporativa',date:add(t,20),guests:25,name:'Cooperativa Litoral',phone:'(48) 3333-4455',email:'eventos@exemplo.com',space:'Bistrô',notes:'Dia inteiro com coffee break e almoço',value:6800,status:'orcamento',created:new Date(Date.now()-864e5*4).toISOString(),sample:true},
   {id:uid('EV'),type:'Aniversário',date:add(t,9),guests:40,name:'Dona Lurdes, 70 anos',phone:'(48) 99600-1122',email:'',space:'Bistrô + varanda',notes:'Almoço com música ao vivo',value:5200,status:'confirmado',created:new Date(Date.now()-864e5*15).toISOString(),sample:true}];
  const channels=[
-  {id:'booking',name:'Booking.com',url:'',last:new Date(Date.now()-36e5*0.4).toISOString(),count:5,status:'ok',demo:true},
-  {id:'airbnb',name:'Airbnb',url:'',last:new Date(Date.now()-36e5*1.2).toISOString(),count:2,status:'ok',demo:true}];
+  {id:'booking',name:'Booking.com',url:'',last:new Date(Date.now()-36e5*0.4).toISOString(),count:7,status:'ok',demo:true}];
  return {v:1,rooms:R,bookings:B,blocks,events:E,channels,
   settings:{pin:'1234',cmb:{phone:'',key:''},notifyOn:{site:true,event:true,sync:true,cancel:true},cancelDays:2,checkin:'14h às 22h',checkout:'6h às 12h'},
   notifs:[{at:new Date(Date.now()-36e5*5).toISOString(),msg:'Nova reserva pelo site: Rafael Costa, Suíte Família',status:'demo'},{at:new Date(Date.now()-36e5*7).toISOString(),msg:'Novo pedido de evento: Casamento, 90 convidados',status:'demo'}]};

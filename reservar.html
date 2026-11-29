@@ -145,7 +145,7 @@ label.f span{font-weight:400;color:var(--soft)}
   <div class="in">
     <div class="bar"><a class="logo" href="index.html">Recanto <span>dos Machados</span></a><a class="back" href="index.html">← Voltar ao site</a></div>
     <h1>Reserve direto com a pousada</h1>
-    <p>Escolha as datas, veja o valor na hora e envie seu pedido. A equipe confirma pelo WhatsApp.</p>
+    <p>Reserve aqui mesmo: escolha as datas, veja o valor na hora e envie seu pedido. A pousada confirma pelo contato que você informar.</p>
     <div class="trust"><span>Café da manhã incluso</span><span>Sem cartão de crédito</span><span>Nota 9,4 no Booking</span><span>Pé na areia</span></div>
   </div>
 </header>
@@ -281,6 +281,7 @@ function details(){steps(3);const r=D.rooms.find(x=>x.id===st.room);drawSum();
  <div class="two"><label class="f">Nome completo<input id="g-name" autocomplete="name" required></label><label class="f">WhatsApp<input id="g-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(48) 99999-9999" required></label></div>
  <div class="two"><label class="f">E-mail<input id="g-email" type="email" autocomplete="email" required></label><label class="f">Previsão de chegada<select id="g-arr"><option value="">Não sei ainda</option>${['14h','15h','16h','17h','18h','19h','20h','21h','22h'].map(h=>`<option>${h}</option>`).join('')}</select></label></div>
  <label class="f">Pedidos especiais <span>(opcional)</span><textarea id="g-notes" placeholder="Ex.: aniversário, cama de casal, chegada tarde"></textarea></label>
+ <label class="check"><input type="checkbox" id="g-tr"> <span>Quero traslado do aeroporto de Florianópolis (serviço pago, valor a combinar)</span></label>
  <label class="check"><input type="checkbox" id="g-ok"> <span>Li e concordo: não aceitamos pets, silêncio das 22h às 7h, ambientes para não fumantes e pré-pagamento por transferência após a confirmação.</span></label>
  <p class="err" id="g-err" role="alert"></p>
  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="go" type="submit">Enviar pedido de reserva</button><button type="button" class="lnk" id="back2">Trocar acomodação</button></div></form>`;
@@ -295,7 +296,7 @@ function details(){steps(3);const r=D.rooms.find(x=>x.id===st.room);drawSum();
   if(bad.length){bad.forEach(([id])=>id&&$(id).setAttribute('aria-invalid','true'));er.textContent=bad.map(b=>b[1]).join(' ');(bad[0][0]&&$(bad[0][0]).focus());return}
   const btn=$('#df .go');btn.disabled=true;btn.textContent='Enviando…';
   const qt=R.quote(r,st.ci,st.co,st.adults,paying());
-  const b={id:R.uid('RM'),room:r.id,unit:null,ci:st.ci,co:st.co,adults:st.adults,children:st.kids.length,kidAges:st.kids.slice(),source:'site',status:'pendente',guest:v('#g-name'),phone:v('#g-phone'),email:v('#g-email'),arrival:$('#g-arr').value,notes:v('#g-notes'),total:qt.total,created:new Date().toISOString(),ext:null};
+  const b={id:R.uid('RM'),room:r.id,unit:null,ci:st.ci,co:st.co,adults:st.adults,children:st.kids.length,kidAges:st.kids.slice(),source:'site',status:'pendente',guest:v('#g-name'),phone:v('#g-phone'),email:v('#g-email'),arrival:$('#g-arr').value,notes:(v('#g-notes')+($('#g-tr').checked?(v('#g-notes')?' | ':'')+'Traslado do aeroporto solicitado':'')),total:qt.total,created:new Date().toISOString(),ext:null};
   (async()=>{try{
    if(!R.remote){D=R.reload();const free=R.freeUnits(D,r.id,st.ci,st.co);if(!free.length)throw new Error('Sem disponibilidade nessas datas');b.unit=free[0];
     R.notify(D,'site',`Nova reserva pelo site (${b.id})\n${b.guest} · ${b.phone}\n${r.short}\n${R.br(b.ci)} a ${R.br(b.co)} (${qt.n} noites)\n${b.adults} adulto(s)${b.children?', '+b.children+' criança(s)':''}\nTotal: ${R.brl(b.total)}\nConfirme no painel.`)}
