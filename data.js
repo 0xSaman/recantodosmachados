@@ -1,8 +1,7 @@
-/* Recanto dos Machados · camada de dados da DEMONSTRAÇÃO
-   Tudo fica no navegador (localStorage). Na versão de produção esta camada
-   é trocada por um banco (ex.: Supabase) sem mudar as telas. */
+/* Recanto dos Machados · camada de dados
+   Tudo fica no banco (Supabase, ver config.js). Sem conexão com o banco o site
+   não aceita reservas e orienta o hóspede a chamar no WhatsApp. */
 window.RDM=(()=>{
-const KEY='rdm.demo.v1';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -21,38 +20,8 @@ const STATUS={pendente:{n:'Pendente',c:'#e8a200'},confirmada:{n:'Confirmada',c:'
 const EVSTATUS={novo:{n:'Novo pedido',c:'#e8a200'},orcamento:{n:'Orçamento enviado',c:'#7c3aed'},confirmado:{n:'Confirmado',c:'#12a150'},realizado:{n:'Realizado',c:'#6b7280'},perdido:{n:'Perdido',c:'#d1173d'}};
 const ACTIVE=['pendente','confirmada','hospedado'];
 
-function seed(){
- const t=today(),R=[
-  {id:'deluxe',name:'Suíte Deluxe com Vista do Mar',short:'Deluxe Vista Mar',beds:'1 cama de casal + 1 de solteiro',size:'20 m²',cap:3,base:2,price:315,single:236,extra:90,units:['Deluxe 1'],photo:'img/suite.jpg',feats:['Varanda com rede','Vista do mar','Ar-condicionado','Frigobar','TV','Banheiro privativo'],sample:false},
-  {id:'familia',name:'Suíte Família',short:'Suíte Família',beds:'2 camas de casal + 1 de solteiro',size:'',cap:5,base:2,price:480,single:480,extra:90,units:['Família 1'],photo:'img/quarto.jpg',feats:['Até 5 pessoas','Varanda','Ar-condicionado','Frigobar','TV','Banheiro privativo'],sample:true},
-  {id:'estudio',name:'Apartamento Estúdio com Vista do Mar',short:'Estúdio Vista Mar',beds:'2 camas de casal + 1 de solteiro',size:'',cap:5,base:2,price:520,single:520,extra:90,units:['Estúdio 1'],photo:'img/corredor.jpg',feats:['Até 5 pessoas','Vista do mar','Geladeira','Ar-condicionado','TV','Banheiro privativo'],sample:true}];
- const B=[],mk=(room,unit,ci,n,source,status,guest,ad,ch,extra={})=>{const co=add(t,ci+n),c=add(t,ci);const r=R.find(x=>x.id===room);
-  B.push({id:uid(source==='site'?'RM':source.slice(0,2).toUpperCase()),room,unit,ci:c,co,adults:ad,children:ch,source,status,guest,phone:extra.phone||'',email:extra.email||'',notes:extra.notes||'',arrival:extra.arrival||'',total:source==='booking'||source==='airbnb'?0:quote(r,c,co,ad,ch).total,created:new Date(Date.now()-864e5*(extra.ago||3)).toISOString(),ext:extra.ext||null,sample:true})};
- mk('deluxe','Deluxe 1',-2,3,'booking','hospedado','Hóspede Booking (iCal)',2,0,{ext:'booking-deluxe-001',notes:'Importado do calendário do Booking'});
- mk('familia','Família 1',0,2,'direto','confirmada','Carla Mendes',3,1,{phone:'(48) 99812-3344',arrival:'15h',ago:9});
- mk('estudio','Estúdio 1',1,4,'booking','confirmada','Hóspede Booking (iCal)',4,0,{ext:'booking-estudio-001'});
- mk('deluxe','Deluxe 1',3,2,'site','pendente','Marina Lopes',2,0,{phone:'(47) 99123-8899',email:'marina.l@exemplo.com',arrival:'17h',notes:'Aniversário de casamento',ago:0.2});
- mk('familia','Família 1',5,3,'site','pendente','Rafael Costa',2,2,{phone:'(41) 98877-1020',email:'rafa.costa@exemplo.com',arrival:'14h',ago:0.6});
- mk('deluxe','Deluxe 1',7,4,'booking','confirmada','Hóspede Booking (iCal)',2,0,{ext:'booking-deluxe-002'});
- mk('estudio','Estúdio 1',8,3,'site','confirmada','Juliana Prado',4,1,{phone:'(48) 99654-2211',email:'ju.prado@exemplo.com',ago:5});
- mk('familia','Família 1',12,5,'booking','confirmada','Hóspede Booking (iCal)',4,0,{ext:'booking-familia-001'});
- mk('deluxe','Deluxe 1',13,2,'direto','confirmada','Pedro e Lia',2,0,{phone:'(51) 99700-4455',ago:12});
- mk('estudio','Estúdio 1',15,6,'booking','confirmada','Hóspede Booking (iCal)',3,0,{ext:'booking-estudio-002'});
- mk('deluxe','Deluxe 1',-6,3,'site','concluida','Bruno Alves',2,0,{phone:'(11) 98111-2233',ago:20});
- mk('familia','Família 1',-5,3,'booking','concluida','Hóspede Booking (iCal)',3,0,{ext:'booking-familia-000'});
- const blocks=[{id:uid('BL'),room:'estudio',unit:'Estúdio 1',ci:add(t,24),co:add(t,27),reason:'Manutenção do ar-condicionado'}];
- const E=[
-  {id:uid('EV'),type:'Casamento',date:add(t,46),guests:90,name:'Fernanda & Lucas',phone:'(48) 99911-7788',email:'fe.lucas@exemplo.com',space:'Jardim à beira-mar + Bistrô',notes:'Cerimônia na areia ao pôr do sol, buffet e hospedagem para os noivos',value:0,status:'novo',created:new Date(Date.now()-864e5*0.3).toISOString(),sample:true},
-  {id:uid('EV'),type:'Reunião corporativa',date:add(t,20),guests:25,name:'Cooperativa Litoral',phone:'(48) 3333-4455',email:'eventos@exemplo.com',space:'Bistrô',notes:'Dia inteiro com coffee break e almoço',value:6800,status:'orcamento',created:new Date(Date.now()-864e5*4).toISOString(),sample:true},
-  {id:uid('EV'),type:'Aniversário',date:add(t,9),guests:40,name:'Dona Lurdes, 70 anos',phone:'(48) 99600-1122',email:'',space:'Bistrô + varanda',notes:'Almoço com música ao vivo',value:5200,status:'confirmado',created:new Date(Date.now()-864e5*15).toISOString(),sample:true}];
- const channels=[
-  {id:'booking',name:'Booking.com',url:'',last:new Date(Date.now()-36e5*0.4).toISOString(),count:7,status:'ok',demo:true}];
- return {v:1,rooms:R,bookings:B,blocks,events:E,channels,
-  settings:{pin:'1234',cmb:{phone:'',key:''},notifyOn:{site:true,event:true,sync:true,cancel:true},cancelDays:2,checkin:'14h às 22h',checkout:'6h às 12h'},
-  notifs:[{at:new Date(Date.now()-36e5*5).toISOString(),msg:'Nova reserva pelo site: Rafael Costa, Suíte Família',status:'demo'},{at:new Date(Date.now()-36e5*7).toISOString(),msg:'Novo pedido de evento: Casamento, 90 convidados',status:'demo'}]};
-}
-
 let mem=null;
+const OFF='Sem conexão com o banco de dados';
 /* ---------- modo banco de dados (Supabase) ---------- */
 const CFG=window.RDM_CONFIG||null,remote=!!(CFG&&CFG.url&&CFG.anon&&window.supabase);
 const sb=remote?window.supabase.createClient(CFG.url,CFG.anon):null;
@@ -64,7 +33,7 @@ const toRow=(t,o)=>{const r={};for(const k of COLS[t]){let v=o[k];if(v===undefin
 const fromRow=(t,r)=>{const o={};for(const k of COLS[t]){const c=MAP[t][k]||k;if(c in r)o[k]=r[c]}if(t==='bookings'){o.kidAges=o.kidAges||[];o.total=+o.total||0}if(t==='rooms')['cap','base','price','single','extra'].forEach(k=>o[k]=+o[k]);if(t==='events')o.value=+o.value||0;return o};
 let snap={},snapSettings='',snapCmb='',mode=null;
 const SET=r=>({checkin:r.checkin,checkout:r.checkout,cancelDays:r.cancel_days,notifyOn:r.notify_on||{}});
-async function ready(m){mode=m;if(!remote){load();return mem}
+async function ready(m){mode=m;if(!remote)throw new Error(OFF)
  const ord=(q)=>q;const from=today(),to=add(from,420);
  const [{data:rooms,error:e1},{data:st}]=await Promise.all([sb.from('rooms').select('*').order('sort'),sb.from('settings').select('*').eq('id',1).maybeSingle()]);
  if(e1)throw e1;
@@ -94,14 +63,14 @@ function sync(){if(!remote||mode!=='admin'||!mem)return Promise.resolve();
   const c2=JSON.stringify(mem.settings.cmb);if(c2!==snapCmb){const {error}=await sb.rpc('set_whatsapp',{p_phone:mem.settings.cmb.phone,p_key:mem.settings.cmb.key||''});if(error)errs.push(error.message);else{if(mem.settings.cmb.key)mem.settings.cmb.hasKey=true;mem.settings.cmb.key='';snapCmb=JSON.stringify(mem.settings.cmb)}}
   if(errs.length&&RDM.onError)RDM.onError(errs.join(' · '))});
  return saving}
-function load(){if(mem)return mem;if(remote)return {v:1,rooms:[],bookings:[],blocks:[],events:[],channels:[],notifs:[],settings:{cmb:{},notifyOn:{},cancelDays:2,checkin:'',checkout:''}};try{const s=localStorage.getItem(KEY);if(s){mem=JSON.parse(s);return mem}}catch(e){}mem=seed();save();return mem}
-function save(){if(remote)return sync();try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
-function reset(){if(remote)return mem;mem=seed();save();return mem}
-function reload(){if(remote)return mem;mem=null;return load()}
-async function createBooking(b){if(!remote){mem.bookings.push(b);save();return {id:b.id,total:b.total}}
+const EMPTY=()=>({v:1,rooms:[],bookings:[],blocks:[],events:[],channels:[],notifs:[],settings:{cmb:{},notifyOn:{},cancelDays:2,checkin:'',checkout:''}});
+function load(){return mem||EMPTY()}
+function save(){return sync()}
+function reload(){return load()}
+async function createBooking(b){if(!remote)throw new Error(OFF);
  const {data,error}=await sb.rpc('create_booking',{p_room:b.room,p_ci:b.ci,p_co:b.co,p_adults:b.adults,p_kid_ages:b.kidAges||[],p_guest:b.guest,p_phone:b.phone,p_email:b.email,p_arrival:b.arrival,p_notes:b.notes});
  if(error)throw new Error(error.message);return data}
-async function createEvent(e){if(!remote){mem.events.push(e);save();return {id:e.id}}
+async function createEvent(e){if(!remote)throw new Error(OFF);
  const {data,error}=await sb.rpc('create_event_request',{p_type:e.type,p_date:e.date||null,p_guests:e.guests||0,p_name:e.name,p_phone:e.phone,p_email:e.email,p_space:e.space,p_notes:e.notes});
  if(error)throw new Error(error.message);return data}
 
@@ -118,15 +87,10 @@ function freeUnits(d,room,ci,co,ignore){const r=d.rooms.find(x=>x.id===room);ret
 /* noites em que nenhum quarto está livre (para o calendário do cliente) */
 function fullNights(d,from,days){const out=new Set();for(let i=0;i<days;i++){const s=add(from,i),e=add(s,1);if(!d.rooms.some(r=>freeUnits(d,r.id,s,e).length))out.add(s)}return out}
 
-/* WhatsApp do administrador via CallMeBot */
-function notify(d,kind,msg){
- if(remote){const entry={at:new Date().toISOString(),msg,status:'registrado'};if(kind==='test'){entry.status='enviando';sb.rpc('notify_test').then(({data,error})=>{entry.status=error?'falhou':data})}return entry}
- const on=d.settings.notifyOn?.[kind]!==false;const entry={at:new Date().toISOString(),msg,status:'registrado'};
- const {phone,key}=d.settings.cmb||{};
- if(on&&phone&&key){const url='https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(phone.replace(/\D/g,''))+'&text='+encodeURIComponent(msg)+'&apikey='+encodeURIComponent(key);
-  try{const im=new Image();im.src=url;entry.status='enviado'}catch(e){entry.status='falhou'}}
- else if(!on)entry.status='desligado';else entry.status='sem WhatsApp configurado';
- d.notifs.unshift(entry);d.notifs=d.notifs.slice(0,60);return entry}
+/* WhatsApp do administrador via CallMeBot: os avisos saem do servidor (a chave fica no banco) */
+function notify(d,kind,msg){const entry={at:new Date().toISOString(),msg,status:'registrado'};
+ if(remote&&kind==='test'){entry.status='enviando';sb.rpc('notify_test').then(({data,error})=>{entry.status=error?'falhou':data})}
+ return entry}
 
 /* iCal: leitura (Booking, Airbnb...) e exportação */
 function parseICS(text){const ev=[];const un=text.replace(/\r?\n[ \t]/g,'');let cur=null;
@@ -148,5 +112,5 @@ function exportICS(d,room){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//R
  d.blocks.filter(b=>b.room===room).forEach(b=>L.push('BEGIN:VEVENT','UID:'+b.id+'@recantodosmachados','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+b.ci.replace(/-/g,''),'DTEND;VALUE=DATE:'+b.co.replace(/-/g,''),'SUMMARY:Bloqueado','END:VEVENT'));
  L.push('END:VCALENDAR');return L.join('\r\n')}
 
-return {KEY,remote,sb,cfg:CFG,ready,createBooking,createEvent,load,save,reset,reload,seed,quote,unitFree,freeUnits,fullNights,notify,parseICS,importICS,exportICS,iso,parse,add,today,nights,br,brl,nice,esc,uid,SOURCES,STATUS,EVSTATUS,ACTIVE,WD,MO,WA:'5548996958608'};
+return {remote,sb,cfg:CFG,ready,createBooking,createEvent,load,save,reload,quote,unitFree,freeUnits,fullNights,notify,parseICS,importICS,exportICS,iso,parse,add,today,nights,br,brl,nice,esc,uid,SOURCES,STATUS,EVSTATUS,ACTIVE,WD,MO,WA:'5548996958608'};
 })();

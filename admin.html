@@ -183,7 +183,7 @@ td.nw{white-space:nowrap}
   <div><h1 style="font-size:22px">Painel de reservas</h1><p class="hint">Hospedagens, eventos e calendários sincronizados.</p></div>
   <input id="em" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" hidden style="letter-spacing:0;font-size:16px;text-align:left">
   <input id="pin" type="password" inputmode="numeric" maxlength="64" autocomplete="current-password" aria-label="Senha" placeholder="••••">
-  <p class="hint" id="lerr" role="alert">Demonstração: o PIN é 1234.</p>
+  <p class="hint" id="lerr" role="alert"></p>
   <button class="btn pri" style="justify-content:center;padding:13px">Entrar</button>
  </form>
 </div>
@@ -192,7 +192,7 @@ td.nw{white-space:nowrap}
  <aside class="side">
   <div class="brand">Recanto <span>dos Machados</span><small>Painel do administrador</small></div>
   <nav class="nav" id="nav"></nav>
-  <div class="foot"><a href="reservar.html" target="_blank" rel="noopener">Abrir página de reservas ↗</a><a href="index.html">Ver o site</a><span id="modetxt">Demonstração · dados salvos neste navegador</span></div>
+  <div class="foot"><a href="reservar.html" target="_blank" rel="noopener">Abrir página de reservas ↗</a><a href="index.html">Ver o site</a><span id="modetxt">Sem conexão com o banco</span></div>
  </aside>
  <main class="main" id="main"></main>
 </div>
@@ -209,7 +209,7 @@ let view=(location.hash.slice(1)||'geral');if(!VIEWS.some(v=>v[0]===view))view='
 let tapeStart=R.add(R.today(),-2);
 const flt={q:'',status:'ativos',source:'todas'};
 
-/* ---------- login (demo) ---------- */
+/* ---------- login ---------- */
 R.onError=m=>toast('Não foi possível salvar: '+m);if(R.remote)document.getElementById('modetxt').textContent='Conectado ao banco de dados';
 const enter=()=>{$('#login').hidden=true;$('#app').hidden=false;render();if(R.remote)live()};
 const fail=t=>{$('#lerr').textContent=t;$('#lerr').style.color='var(--bad)'};
@@ -223,9 +223,7 @@ if(R.remote){$('#em').hidden=false;$('#pin').removeAttribute('inputmode');$('#pi
   $('#lf').onsubmit=async e=>{e.preventDefault();const a=$('#np1').value,b=$('#np2').value;if(a.length<8){fail('A senha precisa de pelo menos 8 caracteres.');return}if(a!==b){fail('As senhas não são iguais.');return}
    const {error}=await R.sb.auth.updateUser({password:a});if(error){fail(error.message);return}history.replaceState(null,'',location.pathname);boot()}}
 }else{
- let authed=false;try{authed=sessionStorage.getItem('rdm.auth')==='1'}catch(e){}
- $('#lf').onsubmit=e=>{e.preventDefault();if($('#pin').value===String(D.settings.pin)){try{sessionStorage.setItem('rdm.auth','1')}catch(e){}enter()}else{fail('PIN incorreto. Na demonstração é 1234.');$('#pin').select()}};
- if(authed)setTimeout(enter);else $('#pin').focus();
+ fail('Sem conexão com o banco de dados. Verifique a internet e recarregue a página.');$('#lf button').disabled=true;
 }
 let liveCh=null;function live(){if(liveCh)return;liveCh=R.sb.channel('painel').on('postgres_changes',{event:'INSERT',schema:'public',table:'bookings'},p=>fresh(p.new.source==='site'?'Nova reserva pelo site: '+p.new.guest:null)).on('postgres_changes',{event:'INSERT',schema:'public',table:'events'},p=>fresh('Novo pedido de evento: '+p.new.type)).subscribe()}
 let ft;function fresh(msg){if(msg)toast(msg);clearTimeout(ft);ft=setTimeout(async()=>{await R.save();D=await R.ready('admin');if(!document.querySelector('.drawer'))render();else nav()},700)}
@@ -316,7 +314,7 @@ function canais(){const units=D.rooms.flatMap(r=>r.units.map(u=>[r.id,u,r.short]
   ${units.map(([r,u,s])=>`<label class="fld">Link iCal · ${R.esc(u)}<input data-url="${c.id}|${r}|${R.esc(u)}" placeholder="https://admin.booking.com/hotel/hoteladmin/ical.html?t=…" value="${R.esc(c.urls?.[r+'|'+u]||'')}"></label>`).join('')}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gh sm" data-sync="${c.id}">Sincronizar agora</button><button class="btn gh sm" data-ics="${c.id}">Importar arquivo .ics</button></div></div>`).join('')}
 </div>
- <div class="card" id="impbox" hidden><h2>Importar calendário <small id="impch"></small></h2><div class="row"><label class="fld">Acomodação<select id="impu">${units.map(([r,u])=>`<option value="${r}|${R.esc(u)}">${R.esc(u)}</option>`).join('')}</select></label><label class="fld">Arquivo .ics<input type="file" id="impf" accept=".ics,text/calendar"></label></div><label class="fld">Ou cole o conteúdo do calendário<textarea id="impt" placeholder="BEGIN:VCALENDAR…"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="impgo">Importar</button><button class="btn gh sm" id="impex">Usar um exemplo do Booking</button></div><p class="res" id="impres" hidden></p></div>
+ <div class="card" id="impbox" hidden><h2>Importar calendário <small id="impch"></small></h2><div class="row"><label class="fld">Acomodação<select id="impu">${units.map(([r,u])=>`<option value="${r}|${R.esc(u)}">${R.esc(u)}</option>`).join('')}</select></label><label class="fld">Arquivo .ics<input type="file" id="impf" accept=".ics,text/calendar"></label></div><label class="fld">Ou cole o conteúdo do calendário<textarea id="impt" placeholder="BEGIN:VCALENDAR…"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="impgo">Importar</button></div><p class="res" id="impres" hidden></p></div>
  <div class="card"><h2>Calendário do site para o Booking <small>exportação</small></h2><p class="hint" style="margin:0 0 12px">Cada acomodação tem um link que o Booking lê para fechar as datas vendidas pelo site, WhatsApp ou bloqueadas aqui.</p>
   ${D.rooms.map(r=>`<div class="fld" style="margin-bottom:12px">${R.esc(r.short)}<div style="display:flex;gap:8px"><input readonly value="${R.remote?R.cfg.url+'/functions/v1/ical?room='+r.id:'https://reservas.recantodosmachados.com.br/ical/'+r.id+'.ics'}" style="flex:1" aria-label="Link iCal ${R.esc(r.short)}"><button class="btn gh sm" data-copy="${r.id}">Copiar</button><button class="btn gh sm" data-prev="${r.id}">Ver conteúdo</button></div></div>`).join('')}
   <label class="fld" id="prevw" hidden>Conteúdo atual<textarea id="prevt" readonly style="min-height:160px"></textarea></label></div>`}
@@ -327,7 +325,7 @@ bind.canais=()=>{let ch=null;
     D=await R.ready('admin');render();const t=j.report.reduce((a,x)=>({added:a.added+x.added,removed:a.removed+x.removed,failed:a.failed+x.failed}),{added:0,removed:0,failed:0});
     toast(`Sincronizado: ${t.added} nova(s), ${t.removed} cancelada(s)${t.failed?`, ${t.failed} link(s) com erro`:''}`)}catch(e){toast('Erro ao sincronizar: '+e.message)}return}
   const C=D.channels.find(x=>x.id===c);const urls=Object.entries(C.urls||{}).filter(([,v])=>v);
-  if(!urls.length){C.last=new Date().toISOString();R.save();render();toast(C.name+': sincronizado (dados de exemplo). Cole os links reais para ler as reservas.');return}
+  if(!urls.length){C.last=new Date().toISOString();R.save();render();toast(C.name+': nenhum link colado ainda.');return}
   let ok=0,fail=0,tot={added:0,updated:0,removed:0};for(const [k,url] of urls){const [r,u]=k.split('|');try{const res=await fetch(url);if(!res.ok)throw 0;const s=R.importICS(D,c,r,u,await res.text());ok++;tot.added+=s.added;tot.updated+=s.updated;tot.removed+=s.removed}catch(e){fail++}}
   C.last=new Date().toISOString();if(tot.added||tot.removed)R.notify(D,'sync',`🔄 ${C.name}: ${tot.added} nova(s), ${tot.removed} cancelada(s) no calendário`);R.save();render();
   toast(fail?`${C.name}: o navegador bloqueou ${fail} link(s). Na versão publicada o servidor busca sozinho. Use “Importar arquivo .ics” para testar.`:`${C.name}: ${tot.added} nova(s), ${tot.updated} alterada(s), ${tot.removed} cancelada(s)`)};
@@ -335,7 +333,6 @@ bind.canais=()=>{let ch=null;
  $('#syncall').onclick=async()=>{if(R.remote)return sync();for(const c of D.channels)await sync(c.id)};
  document.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>{ch=b.dataset.ics;$('#impbox').hidden=false;$('#impch').textContent=D.channels.find(x=>x.id===ch).name;$('#impbox').scrollIntoView({behavior:'smooth'})});
  $('#impf').onchange=async e=>{const f=e.target.files[0];if(f)$('#impt').value=await f.text()};
- $('#impex').onclick=()=>{const a=R.add(R.today(),18),b=R.add(a,3),c=R.add(R.today(),30),d=R.add(c,2),f=x=>x.replace(/-/g,'');$('#impt').value=`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Booking.com//NONSGML//EN\nBEGIN:VEVENT\nUID:exemplo-${f(a)}@booking.com\nDTSTART;VALUE=DATE:${f(a)}\nDTEND;VALUE=DATE:${f(b)}\nSUMMARY:CLOSED - Not available\nEND:VEVENT\nBEGIN:VEVENT\nUID:exemplo-${f(c)}@booking.com\nDTSTART;VALUE=DATE:${f(c)}\nDTEND;VALUE=DATE:${f(d)}\nSUMMARY:CLOSED - Not available\nEND:VEVENT\nEND:VCALENDAR`};
  $('#impgo').onclick=()=>{const txt=$('#impt').value;if(!/BEGIN:VCALENDAR/.test(txt)){$('#impres').hidden=false;$('#impres').textContent='Isso não parece um calendário .ics.';return}
   const [r,u]=$('#impu').value.split('|');const s=R.importICS(D,ch,r,u,txt);const C=D.channels.find(x=>x.id===ch);C.last=new Date().toISOString();
   if(s.added||s.removed)R.notify(D,'sync',`🔄 ${C.name}: ${s.added} nova(s), ${s.removed} cancelada(s) em ${u}`);R.save();
@@ -353,11 +350,11 @@ function config(){const s=D.settings,on=s.notifyOn;
   <div class="row"><label class="fld">Seu WhatsApp com DDI<input id="cp" inputmode="tel" placeholder="+55 48 99695-8608" value="${R.esc(s.cmb.phone)}"></label><label class="fld">Chave do CallMeBot (apikey)<input id="ck" placeholder="${s.cmb.hasKey?'Chave salva · deixe vazio para manter':'123456'}" value="${R.esc(s.cmb.key||'')}"></label></div>
   <div style="display:flex;gap:16px;flex-wrap:wrap;margin:14px 0">${[['site','Nova reserva pelo site'],['event','Novo pedido de evento'],['sync','Mudanças no calendário do Booking'],['cancel','Cancelamentos']].map(([k,n])=>`<label class="tog"><input type="checkbox" data-on="${k}" ${on[k]!==false?'checked':''}>${n}</label>`).join('')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="csave">Salvar</button><button class="btn gh sm" id="ctest">Enviar mensagem de teste</button></div>
-  <p class="res" style="margin-top:12px">${R.remote?'Os avisos saem do servidor; a chave fica guardada no banco e não aparece no site.':'Na demonstração, o aviso é disparado pelo navegador de quem faz a reserva. Na versão publicada ele sai do servidor, e a chave nunca fica exposta no site.'}</p></div>
+  <p class="res" style="margin-top:12px">${R.remote?'Os avisos saem do servidor; a chave fica guardada no banco e não aparece no site.':'Sem conexão com o banco.'}</p></div>
  <div class="card"><h2>Acomodações e preços <small>diária para até 2 pessoas · crianças a partir de 6 anos contam como adulto</small></h2><div class="rooms">${D.rooms.map(r=>`<div class="rm" data-rm="${r.id}"><label class="fld">Nome<input data-k="short" value="${R.esc(r.short)}"></label><label class="fld">Unidades <span>(separe por vírgula)</span><input data-k="units" value="${R.esc(r.units.join(', '))}"></label><label class="fld">Capacidade<input data-k="cap" type="number" min="1" max="8" value="${r.cap}"></label><label class="fld">Diária 2 pessoas<input data-k="price" type="number" min="0" value="${r.price}"></label><label class="fld">Diária 1 pessoa<input data-k="single" type="number" min="0" value="${r.single}"></label><label class="fld">Pessoa extra/noite<input data-k="extra" type="number" min="0" value="${r.extra}"></label></div>`).join('')}</div>
   <p class="hint" style="margin:10px 0">${D.rooms.some(r=>r.sample)?'Os preços da Suíte Família e do Estúdio são exemplos: troque pelos valores reais. A Suíte Deluxe usa os valores do Booking.':''}</p><button class="btn pri sm" id="rsave">Salvar acomodações</button></div>
- <div class="card"><h2>Regras e acesso</h2><div class="row"><label class="fld">Check-in<input id="sci" value="${R.esc(s.checkin)}"></label><label class="fld">Check-out<input id="sco" value="${R.esc(s.checkout)}"></label><label class="fld">Cancelamento grátis até (dias antes)<input id="scd" type="number" min="0" value="${s.cancelDays}"></label>${R.remote?'':`<label class="fld">PIN do painel<input id="spin" inputmode="numeric" value="${R.esc(s.pin)}"></label>`}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri sm" id="ssave">Salvar</button>${R.remote?'':'<button class="btn bad sm" id="sreset">Restaurar dados de exemplo</button>'}<button class="btn gh sm" id="slogout">Sair</button></div></div>
+ <div class="card"><h2>Regras e acesso</h2><div class="row"><label class="fld">Check-in<input id="sci" value="${R.esc(s.checkin)}"></label><label class="fld">Check-out<input id="sco" value="${R.esc(s.checkout)}"></label><label class="fld">Cancelamento grátis até (dias antes)<input id="scd" type="number" min="0" value="${s.cancelDays}"></label></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri sm" id="ssave">Salvar</button><button class="btn gh sm" id="slogout">Sair</button></div></div>
  <div class="card"><h2>Histórico de avisos</h2><div class="list">${D.notifs.map(n=>`<div class="li" style="cursor:default"><span class="dot" style="background:${n.status==='enviado'?'var(--ok)':'var(--line)'}"></span><div><b style="white-space:pre-wrap;font-weight:500">${R.esc(n.msg)}</b><small>${new Date(n.at).toLocaleString('pt-BR')} · ${n.status}</small></div><span></span></div>`).join('')||'<p class="empty">Nenhum aviso.</p>'}</div></div>`}
 bind.config=()=>{const s=D.settings;
  $('#csave').onclick=()=>{s.cmb={phone:$('#cp').value.trim(),key:$('#ck').value.trim()};document.querySelectorAll('[data-on]').forEach(i=>s.notifyOn[i.dataset.on]=i.checked);R.save();toast('Avisos salvos')};
@@ -365,9 +362,9 @@ bind.config=()=>{const s=D.settings;
   if(R.remote){R.save().then(async()=>{const {data,error}=await R.sb.rpc('notify_test');toast(error?'Erro: '+error.message:'Teste '+data+'. Confira seu WhatsApp.');D=await R.ready('admin');render()});return}
   const e=R.notify(D,'test','✅ Teste do painel do Recanto dos Machados. Os avisos de reserva vão chegar aqui.');R.save();render();toast('Teste '+e.status+'. Confira seu WhatsApp.')};
  $('#rsave').onclick=()=>{let bad='';document.querySelectorAll('[data-rm]').forEach(el=>{const r=room(el.dataset.rm);el.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(k==='units'){const u=i.value.split(',').map(x=>x.trim()).filter(Boolean);if(!u.length)bad='Cada acomodação precisa de ao menos uma unidade.';else{const gone=r.units.filter(x=>!u.includes(x)&&D.bookings.some(b=>b.unit===x&&active(b)));if(gone.length)bad=`A unidade ${gone[0]} tem reservas ativas; mova-as antes de remover.`;else r.units=u}}else if(k==='short')r.short=i.value.trim()||r.short;else{const v=+i.value;if(v>=0)r[k]=v}});r.sample=false});R.save();render();toast(bad||'Acomodações salvas')};
- $('#ssave').onclick=()=>{s.checkin=$('#sci').value.trim();s.checkout=$('#sco').value.trim();s.cancelDays=Math.max(0,+$('#scd').value||0);if($('#spin')&&$('#spin').value.trim().length>=4)s.pin=$('#spin').value.trim();R.save();toast('Regras salvas')};
- $('#sreset')&&($('#sreset').onclick=()=>{if($('#sreset').dataset.c){D=R.reset();render();toast('Dados de exemplo restaurados')}else{$('#sreset').dataset.c=1;$('#sreset').textContent='Toque de novo para apagar tudo e restaurar'}});
- $('#slogout').onclick=async()=>{try{sessionStorage.removeItem('rdm.auth')}catch(e){}if(R.remote)await R.sb.auth.signOut();location.reload()}};
+ $('#ssave').onclick=()=>{s.checkin=$('#sci').value.trim();s.checkout=$('#sco').value.trim();s.cancelDays=Math.max(0,+$('#scd').value||0);R.save();toast('Regras salvas')};
+ 
+ $('#slogout').onclick=async()=>{if(R.remote)await R.sb.auth.signOut();location.reload()}};
 
 /* ---------- gaveta ---------- */
 function drawer(title,sub,body,foot){closeD();const s=document.createElement('div');s.className='scrim';s.onclick=closeD;const d=document.createElement('aside');d.className='drawer';d.setAttribute('role','dialog');d.setAttribute('aria-label',title);
@@ -434,10 +431,6 @@ function openE(id){const e=id?D.events.find(x=>x.id===id):{id:R.uid('EV'),type:'
  q('#esave').onclick=()=>{if(!q('#en').value.trim()){q('#en').focus();return}Object.assign(e,{type:q('#et').value.trim()||'Evento',date:q('#ed').value,guests:+q('#eg').value||0,name:q('#en').value.trim(),phone:q('#ep').value.trim(),space:q('#es').value.trim(),value:+q('#ev').value||0,status:q('#est').value,notes:q('#eno').value});if(isNew)D.events.push(e);closeD();save();toast('Evento salvo')};
  q('#edel')&&(q('#edel').onclick=()=>{if(!q('#edel').dataset.c){q('#edel').dataset.c=1;q('#edel').textContent='Toque para excluir';return}D.events=D.events.filter(x=>x.id!==e.id);closeD();save()})}
 
-/* reservas chegando de outra aba (página de reservas) */
-let known=new Set(D.bookings.map(b=>b.id).concat(D.events.map(e=>e.id)));
-addEventListener('storage',ev=>{if(R.remote||ev.key!==R.KEY)return;D=R.reload();const fresh=D.bookings.filter(b=>!known.has(b.id)&&b.source==='site').concat(D.events.filter(e=>!known.has(e.id)));
- known=new Set(D.bookings.map(b=>b.id).concat(D.events.map(e=>e.id)));if(!$('#app').hidden){if(!document.querySelector('.drawer'))render();else nav();fresh.forEach(f=>toast(f.guest?`Nova reserva pelo site: ${f.guest}`:`Novo pedido de evento: ${f.type}`))}});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view==='mapa'&&!$('#app').hidden)render()},200)});
 }
 </script>

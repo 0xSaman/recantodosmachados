@@ -133,8 +133,6 @@ label.f span{font-weight:400;color:var(--soft)}
 .evside::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000c,#0000 60%)}
 .evside div{position:relative}
 .evside h3{font-size:28px}
-.demo{font-size:13px;color:var(--soft);text-align:center;margin-top:26px}
-.demo a{color:var(--sea);font-weight:600}
 @media(max-width:980px){.layout,.evgrid{grid-template-columns:1fr}.sum{position:static}.room{grid-template-columns:200px minmax(0,1fr)}.room .buy{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);flex-direction:row;align-items:center;text-align:left}.room .buy .pick{min-width:160px}}
 @media(max-width:720px){.search{grid-template-columns:1fr;border-radius:0 22px 22px 22px}.cal{grid-template-columns:1fr}.cal>div:nth-child(2){display:none}.room{grid-template-columns:1fr}.room .ph{min-height:190px}.two{grid-template-columns:1fr}.back{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -189,7 +187,6 @@ label.f span{font-weight:400;color:var(--soft)}
    </div>
   </section>
 
-  <p class="demo" id="demo">Demonstração: as reservas ficam salvas só neste navegador. Veja como chegam no <a href="admin.html">painel do administrador</a>.</p>
  </div>
 </main>
 
@@ -298,10 +295,8 @@ function details(){steps(3);const r=D.rooms.find(x=>x.id===st.room);drawSum();
   const qt=R.quote(r,st.ci,st.co,st.adults,paying());
   const b={id:R.uid('RM'),room:r.id,unit:null,ci:st.ci,co:st.co,adults:st.adults,children:st.kids.length,kidAges:st.kids.slice(),source:'site',status:'pendente',guest:v('#g-name'),phone:v('#g-phone'),email:v('#g-email'),arrival:$('#g-arr').value,notes:(v('#g-notes')+($('#g-tr').checked?(v('#g-notes')?' | ':'')+'Traslado do aeroporto solicitado':'')),total:qt.total,created:new Date().toISOString(),ext:null};
   (async()=>{try{
-   if(!R.remote){D=R.reload();const free=R.freeUnits(D,r.id,st.ci,st.co);if(!free.length)throw new Error('Sem disponibilidade nessas datas');b.unit=free[0];
-    R.notify(D,'site',`Nova reserva pelo site (${b.id})\n${b.guest} · ${b.phone}\n${r.short}\n${R.br(b.ci)} a ${R.br(b.co)} (${qt.n} noites)\n${b.adults} adulto(s)${b.children?', '+b.children+' criança(s)':''}\nTotal: ${R.brl(b.total)}\nConfirme no painel.`)}
    const res=await R.createBooking(b);b.id=res.id;if(res.total!=null)b.total=+res.total;
-   if(R.remote){D=await R.ready('public')}full=R.fullNights(D,R.today(),400);done(b,r)}
+   D=await R.ready('public');full=R.fullNights(D,R.today(),400);done(b,r)}
   catch(err){btn.disabled=false;btn.textContent='Enviar pedido de reserva';er.textContent=/disponibilidade/i.test(err.message)?'Que pena, essa acomodação acabou de ser reservada nessas datas. Escolha outra.':'Não foi possível enviar agora ('+err.message+'). Tente de novo ou chame no WhatsApp (48) 99695-8608.'}})()}}
 
 function done(b,r){steps(4);const n=R.nights(b.ci,b.co);
@@ -322,13 +317,11 @@ $('#evf').onsubmit=e=>{e.preventDefault();const v=id=>$(id).value.trim(),er=$('#
  if(v('#e-guests')&&+v('#e-guests')<1){er.textContent='Número de convidados inválido.';return}
  er.textContent='';const btn=$('#evf .go');btn.disabled=true;btn.textContent='Enviando…';
  const ev={id:R.uid('EV'),type:$('#e-type').value,date:v('#e-date'),guests:+v('#e-guests')||0,name:v('#e-name'),phone:v('#e-phone'),email:v('#e-email'),space:$('#e-space').value,notes:v('#e-notes'),value:0,status:'novo',created:new Date().toISOString()};
- (async()=>{try{if(!R.remote){D=R.reload();R.notify(D,'event',`Novo pedido de evento (${ev.id})\n${ev.type} · ${ev.guests||'?'} convidados\nData: ${ev.date?R.br(ev.date):'a definir'}\n${ev.name} · ${ev.phone}\nEspaço: ${ev.space}`)}
-  const res=await R.createEvent(ev);ev.id=res.id;
+ (async()=>{try{const res=await R.createEvent(ev);ev.id=res.id;
   $('#evf').innerHTML=`<div class="ok" style="border:0;padding:10px"><div class="seal"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Pedido recebido!</h2><div class="code">${R.esc(ev.id)}</div><p style="margin:0;color:var(--soft)">A equipe do Recanto já foi avisada e envia a proposta no seu WhatsApp.</p></div>`}
  catch(err){btn.disabled=false;btn.textContent='Enviar pedido de orçamento';er.textContent='Não foi possível enviar agora ('+err.message+'). Tente de novo ou chame no WhatsApp (48) 99695-8608.'}})()};
 
 /* estado inicial */
-if(R.remote)$('#demo').hidden=true;
 (async()=>{try{D=await R.ready('public')}catch(e){$('#stage').innerHTML='<p class="err">Não foi possível carregar a disponibilidade agora. Tente recarregar a página ou chame no WhatsApp (48) 99695-8608.</p>';return}
 full=R.fullNights(D,R.today(),400);
 label();
@@ -336,7 +329,6 @@ if(st.ci&&st.co)go();else{drawSum();toggle('cal',true);
  $('#stage').innerHTML=`<div class="rooms">${D.rooms.map(r=>`<article class="room"><div class="ph"><img src="${r.photo}" alt="${R.esc(r.name)}" loading="lazy">${r.sample?'<em>Preço de exemplo</em>':''}</div><div class="info"><h3>${R.esc(r.name)}</h3><p class="beds">${R.esc(r.beds)} · até ${r.cap} pessoas</p><ul class="chips">${r.feats.map(f=>`<li>${R.esc(f)}</li>`).join('')}</ul><ul class="perks"><li>Café da manhã incluso</li></ul></div><div class="buy"><div><div class="nightly">a partir de</div><div class="tot">${R.brl(Math.min(r.single,r.price))}<small>por noite</small></div></div><button class="pick" data-pre="1">Escolher datas</button></div></article>`).join('')}</div>`;
  $('#stage').querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{toggle('cal',true);$('.search').scrollIntoView({behavior:'smooth',block:'center'})})}
 })();
-addEventListener('storage',e=>{if(!R.remote&&e.key===R.KEY){D=R.reload();full=R.fullNights(D,R.today(),400);if(st.step===2)drawRooms()}});
 }
 </script>
 </body>
